@@ -1,6 +1,32 @@
 # 印迹 InkTrace · 图片与视频版 0.3.0
 
-## 启动
+印迹 InkTrace 是一款面向创作者的图片与视频发布前自查工具。它能识别画面中的 AI 声明、读取文件里的 AIGC 标识，并对照本地素材库提示相似画面。创作者可以核对配乐、字体等授权，补充标识并导出 PDF 报告。检测在浏览器本地完成，原文件不会上传。
+
+**快速体验：** 打开应用，点击示例「海岸漫游」。点选绿色标记的帧就能定位到视频中的声明，再点「隐式标识」查看文件字段。未检出标识不代表没有使用 AI，画面比对也不等于认定侵权。
+
+## 从 GitHub 源码运行
+
+使用 Node.js 24+，在仓库根目录执行：
+
+```sh
+npm ci
+npm run build
+npm start
+```
+
+打开 <http://127.0.0.1:4177/>。首次安装需联网；构建后即可在本机离线自查。若下载的是 GitHub 自动生成的源码压缩包，也先执行上述构建步骤。
+
+## 前后端截图
+
+| 前端 · 自查首页 | 前端 · 视频抽帧与标识 |
+| --- | --- |
+| [![自查首页](docs/screenshots/01-home.png)](docs/screenshots/01-home.png) | [![视频检测](docs/screenshots/02-video.png)](docs/screenshots/02-video.png) |
+| **后端 · HTTP 请求实测** | **后端 · Node.js 服务源码** |
+| [![服务实测](docs/screenshots/03-service.png)](docs/screenshots/03-service.png) | [![服务源码](docs/screenshots/04-source.png)](docs/screenshots/04-source.png) |
+
+服务端只分发本地静态资源，没有上传接口或独立管理后台。检测、比对和生成报告由浏览器执行。保持应用运行，在另一终端执行 `node tools/check-service.mjs`，可在 `.evidence/service.html` 查阅实测报告和对应的 [serve.mjs](serve.mjs) 源码。截图使用内置示例，不含个人素材。
+
+## 使用预构建包启动
 
 - Windows：安装 Node.js 22.12+ 或 24+，完整解压，双击「启动印迹.cmd」。也可在本目录执行 `node serve.mjs`，使用新版 Chrome / Edge 打开 <http://127.0.0.1:4177/>。
 - 预构建包自带网页、示例和本地 OCR，无需安装开发依赖。请勿直接打开 dist-video/index.html。关闭终端或 Ctrl+C 可停止当前服务。
