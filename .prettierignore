@@ -1,0 +1,9 @@
+dist
+public
+node_modules
+.evidence
+src/lib/detect
+tools/prepare-ocr.mjs
+package-lock.json
+
+dist-video

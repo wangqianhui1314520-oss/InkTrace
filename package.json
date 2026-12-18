@@ -1,0 +1,35 @@
+{
+  "name": "inktrace-studio",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "scripts": {
+    "dev": "node tools/prepare-ocr.mjs && vite --host 127.0.0.1",
+    "build": "node tools/prepare-ocr.mjs && tsc --noEmit && vite build --outDir dist-video",
+    "start": "node serve.mjs",
+    "test": "vitest run --dir src",
+    "e2e": "node tests/browser.mjs && node tests/formats.mjs && node tests/video.mjs"
+  },
+  "dependencies": {
+    "@hevcjs/core": "1.9.3",
+    "@tesseract.js-data/chi_sim": "1.0.0",
+    "@tesseract.js-data/eng": "1.0.0",
+    "lucide-react": "^1.0.0",
+    "mediabunny": "1.66.8",
+    "pdf-lib": "^1.17.1",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "tesseract.js": "7.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "playwright": "^1.60.0",
+    "prettier": "^3.7.4",
+    "typescript": "~5.9.3",
+    "vite": "^8.0.0",
+    "vitest": "^4.1.0"
+  }
+}

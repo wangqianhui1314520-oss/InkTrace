@@ -1,0 +1,110 @@
+import { launch, url, shot } from './launch.mjs'
+import fs from 'node:fs/promises'
+import { createHash } from 'node:crypto'
+import assert from 'node:assert/strict'
+import { PDFDocument } from 'pdf-lib'
+const browser = await launch()
+const meadow = 'public/samples/meadow.png'
+const digest = async (file) =>
+  createHash('sha256')
+    .update(await fs.readFile(file))
+    .digest('hex')
+const before = await digest(meadow)
+const p = await browser.newPage({ viewport: { width: 1440, height: 900 }, locale: 'zh-CN' })
+const errors = [],
+  outside = []
+p.on('pageerror', (e) => errors.push(e.message))
+p.on('request', (r) => {
+  if (/^https?:/.test(r.url()) && !r.url().startsWith(url)) outside.push(r.url())
+})
+p.setDefaultTimeout(10000)
+const btn = (name) => p.getByRole('button', { name, exact: true })
+const ready = () => p.getByText('自查完成', { exact: true }).waitFor({ timeout: 65000 })
+const rows = () => p.locator('.state').allInnerTexts()
+const close = () => btn('关闭对话框').click()
+const result = '.evidence/marked.png'
+const inspectFile = async (file) => {
+  const [dialog] = await Promise.all([p.waitForEvent('filechooser'), btn('选择图片').click()])
+  await dialog.setFiles(file)
+}
+try {
+  await p.goto(url)
+  await btn('选择图片').waitFor()
+  await shot(p, 'desktop')
+  assert.ok(await btn('导出自查报告').isDisabled())
+  await inspectFile({ name: 'bad.png', mimeType: 'image/png', buffer: Buffer.from('This is not an image') })
+  await p.getByText(/请选择 JPG/).waitFor()
+  await btn('使用指南').click()
+  await close()
+  await btn('素材库').click()
+  await p.getByLabel('添加参考素材').setInputFiles([meadow, meadow, 'public/samples/buddy.png'])
+  await p.locator('.asset-grid img').nth(1).waitFor()
+  assert.equal(await p.locator('.asset-grid img').count(), 2)
+  await btn('返回自查').click()
+  await btn('检查示例：夏日原野').click()
+  await ready()
+  assert.deepEqual(await rows(), ['未检出', '未检出', '发现线索', '需复核', '待核对'])
+  await p.locator('.check-item').nth(3).click()
+  await p.getByText('相同文件', { exact: true }).waitFor()
+  await close()
+  await btn('核对授权').click()
+  for (let i = 0; i < 4; i++)
+    await p
+      .locator('dialog select')
+      .nth(i)
+      .selectOption(String(i === 0 ? 1 : 2))
+  await p.locator('textarea').fill('演示记录：仅用于本地功能验证。')
+  await btn('保存核对结果').click()
+  await btn('补充标识').click()
+  await p.getByRole('checkbox', { name: /隐式标识/ }).check()
+  await p.getByLabel('生成服务提供者').fill('示例生成服务')
+  await p.getByLabel('原始内容编号').fill('DEMO-2026-123')
+  await shot(p, 'mark-dialog')
+  const [dl] = await Promise.all([p.waitForEvent('download'), btn('下载并复查').click()])
+  await dl.saveAs(result)
+  await ready()
+  console.log('marked:', await rows())
+  await shot(p, 'marked-result')
+  await p.locator('.check-item').nth(1).click()
+  await p.getByText(/DEMO-2026-123/).waitFor()
+  await close()
+  const [pdf] = await Promise.all([p.waitForEvent('download'), btn('导出自查报告').click()])
+  await pdf.saveAs('.evidence/report.pdf')
+  const doc = await PDFDocument.load(await fs.readFile('.evidence/report.pdf'))
+  assert.equal(doc.getPageCount(), 1)
+  assert.equal(await digest(meadow), before)
+  await p.reload()
+  await btn('自查记录').click()
+  await p.locator('.history').nth(1).waitFor()
+  await p.locator('.history button').first().click()
+  assert.equal((await rows())[4], '已核对')
+  await btn('重新选择').click()
+  await inspectFile(result)
+  await ready()
+  const fresh = await rows()
+  console.log('reopened:', fresh)
+  assert.deepEqual(fresh, ['已检出', '已检出', '未检出', '需复核', '待核对'])
+  await btn('重新选择').click()
+  await p.setViewportSize({ width: 390, height: 844 })
+  await shot(p, 'mobile')
+  assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), 390)
+  await btn('素材库').click()
+  await btn('清空素材库').click()
+  await btn('确认删除').click()
+  await p.getByText('素材库还是空的').waitFor()
+  await btn('自查记录').click()
+  await btn('清空记录').click()
+  await btn('确认删除').click()
+  await p.getByText('还没有自查记录').waitFor()
+  assert.deepEqual(errors, [])
+  assert.deepEqual(outside, [])
+  console.log(
+    'PASS desktop/mobile, bad file, local OCR, C2PA clue, dual label, exact/near, rights, PDF, history, clear, original unchanged, no external requests',
+  )
+} catch (e) {
+  await shot(p, 'error')
+  console.log(errors, outside)
+  throw e
+} finally {
+  await browser.close()
+}

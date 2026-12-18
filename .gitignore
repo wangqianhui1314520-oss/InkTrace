@@ -1,0 +1,8 @@
+node_modules/
+dist/
+public/ocr/
+*.log
+*.local
+.evidence/
+
+dist-video/

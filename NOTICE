@@ -1,0 +1,16 @@
+InkTrace / 印迹
+This image preflight client adapts the detection engine from AigcChecker
+(https://github.com/Deeplorex/AigcChecker, revision 1f6d454b25556bbd6ed80937e6965149d053481a)
+by Deeplorex and contributors, licensed under Apache-2.0. See LICENSE.
+Included sources: src/lib/detect and tools/prepare-ocr.mjs.
+InkTrace uses its own user interface, workflow, label reader/writer, library and report.
+It is not an official release of, endorsed by, or affiliated with the upstream project.
+OCR uses Tesseract.js, tesseract.js-core and the eng/chi_sim language data. 
+Built-in sample illustrations were generated for this project with OpenAI image generation.
+
+Modified: src/lib/detect/watermark.ts adds an OCR pass on corner captions after a full-frame miss.
+InkTrace 0.2: video frame sampling and per-frame OCR use the adapted src/lib/detect/watermark.ts. The sample journey.mp4 uses the original arch illustration, an original synthesized audio track, and example-only AIGC labels.
+Video demuxing and export: Mediabunny 1.66.8, MPL-2.0, upstream sources https://github.com/Vanilagy/mediabunny; unmodified package source: https://registry.npmjs.org/mediabunny/-/mediabunny-1.66.8.tgz
+
+InkTrace 0.3: adapted visible-label.ts and its tests add context-aware recognition; watermark.ts supports sampled canvases. tools/prepare-ocr.mjs bundles an offline HEVC decoder.
+HEVC software decoder: @hevcjs/core 1.9.3 (MIT), https://github.com/lid-labs/hevc.js . The UMD wrapper is exposed as an ES module by adding a default export. License included in dist-video/ocr/LICENSE-hevc.txt and THIRD_PARTY.txt.
