@@ -1,3 +1,4 @@
+import { reviewText } from './review'
 import { findings, type Asset, type Audit } from './audit'
 import { clock, frameSummary } from './video'
 import { sourceLink } from './sourceLink'
@@ -175,9 +176,14 @@ export function localAnswer(q: string, r: Audit | null) {
     return (r ? findings(r)[2].detail : '') + '这里仅检查凭证线索，未验证签名。请用原始导出文件核对。'
   if (/补标|补充标识|怎么标|如何标/.test(s))
     return '选择原片并完成自查，点「补充标识」另存副本。只填写有依据的生成方和内容编号。在发布平台还需按实际创作情况声明。'
-  if (/ai|生成|实拍|检测|真假|标识|识别|合成/.test(s) && r) {
+  if (/ai|生成|实拍|检测|真假|标识|识别|合成|复核|模型分|篡改/.test(s) && r) {
     const rows = findings(r)
-    return rows[0].detail + '\n' + rows[1].detail + '\n这些是文件证据，不是对实拍或 AI 来源的鉴定。'
+    return [
+      rows[0].detail,
+      rows[1].detail,
+      '这些是文件证据，不是对实拍或 AI 来源的鉴定。',
+      reviewText(r) || '如需检查生成痕迹，可在结果页选择「本机模型复核」。',
+    ].join('\n')
   }
   if (/怎么用|怎么查|如何使用|什么功能/.test(s))
     return '点击「选择视频」或「选择图片」，也可以用海岸漫游示例。完成后打开本窗口查看来源线索。短暂字幕可开启深度抽帧。'

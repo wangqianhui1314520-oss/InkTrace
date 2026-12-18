@@ -1,15 +1,18 @@
 {
   "name": "inktrace-studio",
-  "version": "0.4.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "license": "Apache-2.0",
   "scripts": {
-    "dev": "node tools/prepare-ocr.mjs && vite --host 127.0.0.1",
-    "build": "node tools/prepare-ocr.mjs && tsc --noEmit && vite build --outDir dist-video",
+    "prepare:paddle": "node tools/prepare-paddle.mjs",
+    "dev": "node tools/prepare-ocr.mjs && npm run prepare:paddle && vite --host 127.0.0.1",
+    "build": "node tools/prepare-ocr.mjs && npm run prepare:paddle && tsc --noEmit && vite build --outDir dist-video",
     "start": "node serve.mjs",
     "test": "vitest run --dir src",
     "test:assistant": "node --test tests/assistant-api.mjs && node tests/assistant.mjs",
+    "test:models": "node --test tests/models-api.mjs",
+    "e2e:models": "node tests/review.mjs",
     "e2e": "node tests/browser.mjs && node tests/formats.mjs && node tests/video.mjs"
   },
   "dependencies": {
@@ -18,6 +21,7 @@
     "@tesseract.js-data/eng": "1.0.0",
     "lucide-react": "^1.0.0",
     "mediabunny": "1.66.8",
+    "onnxruntime-web": "1.24.3",
     "pdf-lib": "^1.17.1",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
@@ -27,6 +31,7 @@
     "@types/node": "^24.0.0",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
+    "js-yaml": "4.3.3",
     "playwright": "^1.60.0",
     "prettier": "^3.7.4",
     "typescript": "~5.9.3",

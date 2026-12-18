@@ -1,8 +1,11 @@
 import { PDFDocument, PageSizes, StandardFonts, rgb } from 'pdf-lib'
 
+import type { Audit } from './audit'
+import { names, titles, evidenceLabel, evidenceScope, scoreText, evidenceSummary, ocrReview } from './review'
 import { clock, frameState, type VideoInfo } from './video'
 export type PdfInput = {
   video?: VideoInfo
+  review?: Audit
   name: string
   time: string
   meta: string
@@ -65,7 +68,10 @@ async function thumbnail(url: string) {
 const framesPerPage = 5
 async function render(data: PdfInput, pageNumber = 1) {
   const framesOnly = pageNumber > 1
-  const pageCount = 1 + Math.ceil((data.video?.frames.length ?? 0) / framesPerPage)
+  const checked = data.review?.review ? Object.values(data.review.review) : []
+  const pageCount =
+    1 + Math.ceil((data.video?.frames.length ?? 0) / framesPerPage) + Number(checked.length > 0)
+  const modelPage = checked.length > 0 && pageNumber === pageCount
   // A4 at 300 dpi. Draw Chinese with local fonts, without fetching font assets.
   const canvas = document.createElement('canvas')
   canvas.width = width * 2
@@ -120,8 +126,41 @@ async function render(data: PdfInput, pageNumber = 1) {
   ctx.stroke()
   text(brand, 144, 99, 32, ink, 360, 700)
   text('生成时间  ' + data.time, right, 99, 21, muted, 620, 400, 1, 'right')
-  text(framesOnly ? '视频抽帧明细' : title, margin, 194, 51, ink, span, 700)
-  if (framesOnly && data.video) {
+  text(modelPage ? '本机模型复核' : framesOnly ? '视频抽帧明细' : title, margin, 194, 51, ink, span, 700)
+  if (modelPage && data.review) {
+    text(data.name + ' · ' + data.meta, margin, 268, 23, body, span)
+    text(ocrReview(data.review), margin, 324, 22, muted, span)
+    const compact = checked.length > 3
+    checked.forEach((e, i) => {
+      const top = 375 + i * (compact ? 208 : 267)
+      box(margin, top, span, compact ? 196 : 238, '#f2f6ff', 12)
+      text(names[e.id] + ' · ' + titles[e.id], 100, top + 44, 26, ink, 730, 700)
+      text(scoreText(e), right - 28, top + 44, 26, blue, 310, 700, 1, 'right')
+      text(evidenceLabel(e), 100, top + (compact ? 83 : 101), 23, body, span - 50, 600)
+      text(
+        evidenceScope(e),
+        100,
+        top + (compact ? 126 : 166),
+        compact ? 20 : 22,
+        muted,
+        span - 50,
+        400,
+        compact ? 2 : 3,
+      )
+    })
+    section('03', '如何理解结果', 1236)
+    text(evidenceSummary(data.review), margin, 1320, 24, ink, span, 600, 3)
+    text(
+      '模型分不是准确率或生成概率。0.15 及以下为弱信号，0.85 及以上为强信号（GPTTrace 约为 0.889），未经本地校准。模型不覆盖全部时段，可能误报或漏检，不替代原始标识。SSCD 仅为相似度排名。',
+      margin,
+      1495,
+      23,
+      body,
+      span,
+      400,
+      4,
+    )
+  } else if (framesOnly && data.video) {
     text(data.name + '   ·   ' + data.meta, margin, 271, 23, body, span)
     text(
       (data.video.software ? 'HEVC 本地软解 · ' : '') +
@@ -252,9 +291,12 @@ export async function makePdf(data: PdfInput): Promise<Blob> {
       color: rgb(0.1, 0.14, 0.23),
     })
   }
-  for (let i = 0; i < (data.video?.frames.length ?? 0); i += framesPerPage) {
+  const pages =
+    Math.ceil((data.video?.frames.length ?? 0) / framesPerPage) +
+    Number(!!data.review?.review && Object.keys(data.review.review).length > 0)
+  for (let i = 0; i < pages; i++) {
     const extra = pdf.addPage(PageSizes.A4)
-    const evidence = await render(data, 2 + i / framesPerPage)
+    const evidence = await render(data, 2 + i)
     const content = await pdf.embedJpg(await evidence.arrayBuffer())
     extra.drawImage(content, { x: 0, y: 0, ...size })
   }

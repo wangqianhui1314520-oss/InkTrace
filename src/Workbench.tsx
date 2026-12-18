@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ChangeEvent, type DragEvent } from 'react'
 import {
+  Cpu,
   FileCheck2,
   BookOpen,
   ScanEye,
@@ -337,6 +338,8 @@ export function Preview({
 }
 export function ListPanel({
   traceSource,
+  review,
+  hasFile,
   report,
   busy,
   open,
@@ -347,6 +350,8 @@ export function ListPanel({
   busy: boolean
   open: (i: number) => void
   traceSource: () => void
+  review: () => void
+  hasFile: boolean
   exportPdf: () => void
   exporting: boolean
 }) {
@@ -397,11 +402,18 @@ export function ListPanel({
         })}
       </div>
       {report && (
-        <button className="source-cta" onClick={traceSource}>
-          <Sparkles size={16} />
-          {report.video ? '这个视频从哪来？' : '这张图片从哪来？'}
-          <ChevronRight size={14} />
-        </button>
+        <div className={hasFile || report.review ? 'review-entry' : ''}>
+          <button className="source-cta" onClick={traceSource}>
+            <Sparkles size={16} />
+            {report.video ? '这个视频从哪来？' : '这张图片从哪来？'}
+          </button>
+          {(hasFile || report.review) && (
+            <button className="source-cta review-open" onClick={review}>
+              <Cpu size={16} />
+              {report.review ? '查看模型复核' : '本机模型复核'}
+            </button>
+          )}
+        </div>
       )}
       <button className="secondary export" disabled={!report || exporting} onClick={exportPdf}>
         {exporting ? <LoaderCircle className="spin" /> : <FileDown />}
@@ -412,7 +424,7 @@ export function ListPanel({
 }
 
 const explain = [
-  '使用本地中英文 OCR 识别「AI 生成」「AI-generated」等明确文字声明。普通图标、平台标志和单独的 AI 字样不作为声明。',
+  '使用本机 Tesseract 首读，按需用 PaddleOCR 复读，识别「AI 生成」「AI-generated」等明确文字声明。普通图标、平台标志和单独的 AI 字样不作为声明。',
   '检查视频 AIGC 标签以及图片 PNG 文本块、XMP 或 EXIF UserComment 等位置的 AIGC 信息，重点查看标识值、生成服务提供者和内容编号。压缩记录可能无法解析。',
   '查找 C2PA 容器和来源声明等特征。检测到的线索不代表签名有效或版权归属；未检出也不意味着作品缺少授权。',
   '仅比对本地图片及视频抽帧。SHA-256 相同表示文件一致；其余按边缘、亮度和色彩布局评分，达到 ' +

@@ -1,6 +1,6 @@
-# 印迹 InkTrace · 图片与视频版 0.4.0
+# 印迹 InkTrace · 图片与视频版 1.0.0
 
-印迹 InkTrace 是一款面向创作者的图片与视频发布前自查工具。它能识别画面中的 AI 声明、读取文件里的 AIGC 标识，并对照本地素材库提示相似画面。创作者可以核对配乐、字体等授权，补充标识并导出 PDF 报告。检测在浏览器本地完成，原文件不会上传。
+印迹 InkTrace 是一款面向创作者的图片与视频发布前自查工具。它能识别画面中的 AI 声明、读取文件里的 AIGC 标识，并对照本地素材库提示相似画面。创作者可以核对配乐、字体等授权，补充标识并导出 PDF 报告。默认在浏览器内检查；可选的模型复核交给本机进程，不向云端发送原片。
 
 **快速体验：** 打开应用，点击示例「海岸漫游」。点选绿色标记的帧就能定位到视频中的声明，再点「这个视频从哪来？」查看生成方和传播线索。未检出标识不代表没有使用 AI，画面比对也不等于认定侵权。
 
@@ -16,7 +16,55 @@ npm start
 
 打开 <http://127.0.0.1:4177/>。首次安装需联网；构建后即可在本机离线自查。若下载的是 GitHub 自动生成的源码压缩包，也先执行上述构建步骤。
 
-## 0.4 新增：AI 溯源助手
+## 1.0 新增：本机模型复核
+
+普通检查仍可离线使用。Tesseract 首读后，对未检出或文字分数不足 85 的画面按需用 [PaddleOCR PP-OCRv5 mobile](https://github.com/PaddlePaddle/PaddleOCR) 复读，视频最多复读 3 帧。采用本地 ONNX Runtime Web，不需要把帧传给外部 OCR。首次构建需可用的 tar 工具并联网取权重；也可用 `npm run prepare:paddle -- 模型包目录` 读取两个已下载的官方 tar。权重和字典均校验 SHA-256。12 张固定文字测试（6 个肯定声明、6 个反例）在同机 Chromium 上旧版 9/12、新版 12/12。这是小规模文字回归，不是视频真伪准确率。
+
+识别完成后，点击「本机模型复核」勾选项目。视频优先选择 GPTTrace v8，未安装时选择 AEGIS；图片选择 UniversalFakeDetect。GPU 并非必需。点击开始才将文件或缩略图传给本机 127.0.0.1 服务，任务串行运行，可以停止。结果写入本机历史，另附在 PDF 复核页。临时副本在任务结束时删除；强制终止服务可能在系统临时目录残留 inktrace-job-*。不自动向 DeepSeek 发送模型结果。
+
+| 可选模型 | 检查内容 | 使用限制 |
+| --- | --- | --- |
+| [GPTTrace v8](ml/trace.md) | 视频中段 8 帧连续采样 + 8 帧间隔采样，逐帧 logit 取中位数 | 关注整段生成。局部修改、换脸、转码均可能漏检；短片可能有重复帧 |
+| [AEGIS](ml/aegis.md) | 视频中段约 4 秒取 16 帧，整段生成信号 | 不是换脸检测，片段不足或平台转码会影响分数 |
+| [MARS](ml/mars.md) | 中段隔帧取最多 64 帧，检查合成和篡改 | CPU 可能耗时数分钟，峰值时刻仅为贡献最高的抽样点 |
+| [UniversalFakeDetect](https://github.com/WisconsinAIVision/UniversalFakeDetect) | 原图中心 224×224，用 CLIP ViT-L/14 和预训练线性头 | 需两边至少 224 像素。可能漏掉新型生成图片，尤其插画及局部编辑 |
+| [SSCD](https://github.com/facebookresearch/sscd-copy-detection) | 取当前最多 8 幅缩略图，对照素材库靠前的最多 40 份、合计最多 40 幅参考缩略图 | 仅列余弦最相似项，不表示是同一作品，不作权属认定 |
+
+四个分类器给出未经本地校准的模型分。0.15 及以下为弱信号，强信号界线一般为 0.85，GPTTrace 则使用[模型卡](https://huggingface.co/nakas/gpttrace-video-v8)的 served 界线（logit 2.0797，经 sigmoid 约为 0.889），中间区域不作判断；仅为显示分段，不是准确率或生成概率。每种模型单独呈现，不对分数取平均，不根据模型分自动认定真实、生成或版权归属。声明与模型不一致时应向提供方索取原片或创作记录。
+
+### 视频对照：把未决也计入分母
+
+从 [CivicBench](https://huggingface.co/datasets/kurbanintelligencelab/CivicBench) 取 3 段 AI 生成的虚构发布会和 3 段真实发布会。两项模型独立运行，结果如下；不是该数据集官方评测，也不是对所有短视频的准确率估计。
+
+| 输入 | 模型 | 生成组强信号 | 实拍组弱信号 | 未决 | 与标签一致 |
+| --- | --- | --- | --- | --- | --- |
+| 原样片 | GPTTrace v8 | 2/3 | 3/3 | 1 | 5/6 |
+| 原样片 | AEGIS | 2/3 | 3/3 | 1 | 5/6 |
+| 同一组截短并压缩 | GPTTrace v8 | 1/3 | 3/3 | 2 | 4/6 |
+| 同一组截短并压缩 | AEGIS | 1/3 | 3/3 | 2 | 4/6 |
+
+- 生成组分别取 Mochi、Wan 2.1、Wan 2.2 的 briefing 0000、0001、0004，实拍组取三场不同发布会片段。同类主题，但原始编码和时长并不一致。
+- 复测统一截取起始 16 帧采样点（12 fps），缩放至 640×360，H.264 CRF 28。改变的不止码率，不能把结果差异归因于某一个因素。两轮是同一批视频，不计为 12 个独立样本。
+- 另用 [DeepAction](https://huggingface.co/datasets/faridlab/deepaction_v1) 的 CogVideoX5B、RunwayML、Veo 各一个生成样例试跑。AEGIS 三段均为弱信号，GPTTrace 均为强信号。[GPTTrace 模型卡](https://huggingface.co/nakas/gpttrace-video-v8)列出训练源包括 DeepAction，这组仅用于排查漏检，不用于估计泛化能力。
+
+### 在其他电脑安装可选权重
+
+Windows x64，使用 64 位 Python 3.12，建议给系统盘预留 10 GB；首装需联网。模型与 Python 运行环境位于当前用户的 `%LOCALAPPDATA%\InkTrace`，不跟随源码或预构建包分发。Vite 开发服务器不提供本机复核接口，请用 `npm start`。已完成安装的电脑无需重装。
+
+```powershell
+py -3.12 -I -B ml/setup_aegis.py
+py -3.12 -I -B ml/setup_vision.py
+py -3.12 -I -B ml/setup_mars.py
+py -3.12 -I -B ml/setup_trace.py
+```
+
+图片与 SSCD 共用第一步的 PyTorch 环境，MARS 可独立安装，GPTTrace 复用 MARS 的 Python 环境。四个脚本均可加 `--mirror` 仅替换 Hugging Face 下载地址，校验相同哈希。若机器没有 py 启动器，请替换为本机 Python 3.12 的完整路径。推理期间不自动下载模型。卸载请先退出应用，再移除上述目录下的 aegis、vision、trace 和 mars 子目录。
+
+若有 NVIDIA 显卡，装完 GPTTrace 后可选 `py -3.12 -I -B ml/setup_trace.py --directml` 尝试显卡加速；`--cpu` 切回 CPU。只影响 GPTTrace。详见[安装和复核说明](ml/trace.md)。
+
+![本机视频模型复核](docs/screenshots/06-review.png)
+
+## AI 溯源助手
 
 [![视频溯源 · 内置示例](docs/screenshots/05-assistant.png)](docs/screenshots/05-assistant.png)
 
@@ -26,7 +74,7 @@ npm start
 4. **可选 DeepSeek**：用 `npm run build` 和 `npm start` 启动，进入「助手设置」，填入自己的 API Key，点击「启用 DeepSeek」。也可以在启动前通过进程环境变量 `DEEPSEEK_API_KEY` 配置，这时页面可留空后启用。Vite 开发服务器不提供助手接口。请勿把密钥提交到仓库、粘贴到问题或截图中。页面输入的密钥仅留在当前页内存，切回本机或刷新即可清除。刷新不会移除服务端环境变量。
 5. **联网范围**：启用后，每次发送问题时，本机服务向 [DeepSeek V4.1 Flash](https://api-docs.deepseek.com/zh-cn/quick_start/pricing/)（`deepseek-flash`）提交该条问题及类别和计数摘要，可能产生费用。不附加视频、图片、文件名、原始 OCR、账号、链接、编号或授权备注。问题按原文发送，请自行去掉敏感信息。模型只解释摘要，不负责辨认画面；回答与本机证据分开显示。服务不可用时由本机规则回答。
 
-**是否需要训练？** 读取文件标识和比对已知素材不需要重新训练。文字识别已使用 Tesseract 的预训练中英文数据。此版本不包含判断未标注视频是否由 AI 生成的分类模型。压缩、裁切、转码和人为修改均可能造成误判；测试通过率不是实际检测准确率。
+**是否需要训练？** 读取文件标识和比对已知素材不需要重新训练。文字识别已使用 Tesseract 的预训练中英文数据。如需分析无标识作品，可选装本机模型，结果只作参考。压缩、裁切、转码和人为修改均可能造成误判；测试通过率不是实际检测准确率。
 
 ## 前后端截图
 
@@ -36,7 +84,7 @@ npm start
 | **后端 · HTTP 请求实测** | **后端 · Node.js 服务源码** |
 | [![服务实测](docs/screenshots/03-service.png)](docs/screenshots/03-service.png) | [![服务源码](docs/screenshots/04-source.png)](docs/screenshots/04-source.png) |
 
-服务端仅监听本机，分发静态资源并提供可选的文字助手接口 `/api/assistant`，没有媒体上传接口或独立管理后台。检测、比对和生成报告由浏览器执行。保持应用运行，在另一终端执行 `node tools/check-service.mjs`，可在 `.evidence/service.html` 查阅实测报告和对应的 [serve.mjs](serve.mjs) 源码。截图使用内置示例，不含个人素材。
+服务端仅监听本机，分发静态资源并提供可选的文字助手接口 `/api/assistant` 和本机复核接口 `/api/models`。基础检测和生成报告由浏览器执行。保持应用运行，在另一终端执行 `node tools/check-service.mjs`，可在 `.evidence/service.html` 查阅实测报告和对应的 [serve.mjs](serve.mjs) 源码。截图使用内置示例，不含个人素材。
 
 ## 使用预构建包启动
 
@@ -55,17 +103,17 @@ npm start
 ## 视频自查
 
 1. 点击「选择视频」或拖入静态图片/视频。也可点击带播放符号的 6 秒「海岸漫游」示例。单个视频上限 200 MB，长边不超过 4096、总像素不超过 4096×2160。支持浏览器可解码的 MP4、MOV、WebM；优先使用 H.264 + AAC 的 MP4。
-2. 标准模式在浏览器内检查首帧、10%、50%、90%、接近片尾的画面，极短片会合并相近时间点。绿色勾表示识别到明确的 AI 声明，点选缩略图可定位原片。首个命中点不是字幕开始时间。未检出不代表全片无标识。工具不自动识别语音提示、音乐版权或作品是否由 AI 创作。
+2. 标准模式在浏览器内检查首帧、10%、50%、90%、接近片尾的画面，极短片会合并相近时间点。绿色勾表示识别到明确的 AI 声明，点选缩略图可定位原片。首个命中点不是字幕开始时间。未检出不代表全片无标识。基础检查不识别语音提示和音乐版权，也不鉴定作品真伪。
 3. 点击「隐式标识」可查看视频文件级 AIGC 标签的生成方、内容编号等信息。支持 MP4/MOV 的常见标签以及 WebM SimpleTag。仅在 MP4/MOV 检查部分 C2PA 容器特征，未验证签名、证书。异常的既有记录会阻止重写。
 4. 点击「补充标识」可将声明加在整个视频的四个角之一，另存为 MP4。可填写有依据的生成服务提供者和原始内容编号，新增隐式标签；已有的完整 AIGC 标签会保留。补标后自动复查。保留原文件，转码可能影响画质、字幕、C2PA 签名或其他元数据。导出会检查音视频轨道数量；依赖浏览器的 WebCodecs 编码能力。导出超过 200 MB 或编码不兼容时可缩小源文件后重试。
 5. 在「素材库」添加图片或视频，用 SHA-256 识别相同文件，在参考图片和视频抽帧间寻找近似画面。点击「核对授权」记录素材、配乐与人声、字体和肖像等的核对情况。视频报告为 A4 PDF，首页列出文件哈希和结果，后续每页最多 5 帧，保留全部抽查时间、画面及识别依据。
 
 ## 图片和记录
 
-- 静态 JPG、PNG、WebP，单张最大 20 MB、3600 万像素、长边 16384。识别可见文字及 PNG tEXt、未压缩 iTXt、常见 XMP / EXIF UserComment。补标另存为 PNG。图片报告为一页 PDF。
+- 静态 JPG、PNG、WebP，单张最大 20 MB、3600 万像素、长边 16384。识别可见文字及 PNG tEXt、未压缩 iTXt、常见 XMP / EXIF UserComment。补标另存为 PNG。图片基础报告为一页 PDF。完成模型复核后，图片、视频报告各追加一页。
 - 中英文 OCR 接受文字分数至少 70 的明确声明；漏检时对部分深底角标二次识别。首次补标写入 Label=1，首次传播字段同生成方，未知信息请勿虚构。
 - 素材每批最多 50 份。除文件哈希外，按双向差异哈希、亮度结构、颜色布局评分，85 分起列为候选，低信息纯色图只比对相同文件。相似分数不是侵权概率，未做全网检索或自动确权。
-- 文件不上传。IndexedDB 保存最近 30 份自查记录和本地素材的文件名、缩略图或抽帧、指纹、检测及人工核对信息，不保存原文件。素材库和自查记录可分别清空。历史报告只展示当时的抽查画面，如需重播或补标请重新选择原文件。转发报告前请确认备注和画面适合披露。
+- 文件不上传到云端。IndexedDB 保存最近 30 份自查记录和本地素材的文件名、缩略图或抽帧、指纹、检测及人工核对信息，不保存原文件。素材库和自查记录可分别清空。历史报告只展示当时的抽查画面，如需重播或补标请重新选择原文件。转发报告前请确认备注和画面适合披露。
 - 自查不替代权利核实或发布平台的声明功能。参考：[《人工智能生成合成内容标识办法》](https://www.cac.gov.cn/2025-03/14/c_1743654684782215.htm)。
 
 ## 二次开发
@@ -73,3 +121,7 @@ npm start
 基于 [AigcChecker](https://github.com/Deeplorex/AigcChecker) 的检测引擎，使用 React、TypeScript、Vite、Tesseract.js、Mediabunny 和 pdf-lib。第三方说明见 NOTICE、LICENSE 与 THIRD_PARTY.txt。
 
 使用 Node.js 24+：`npm ci`，`npm run dev`。生产构建：`npm run build`，输出 dist-video；`npm start`。依赖变动时执行 `node tools/notices.mjs` 更新声明。单测：`npm test`。启动生产版后，在另一终端安装 Playwright Chromium 或设置 CHROME 为浏览器路径，再执行 `npm run e2e` 和 `npm run test:assistant`。后者使用内置视频和模拟响应，不需要密钥，不验证账户状态或实际模型质量。设置 NO_LABEL 指向无标识的测试视频，可额外验证从无标签到双标识的流程。测试使用隔离浏览器配置，输出位于 .evidence/。
+
+`npm run test:models` 检查模型服务请求校验、串行运行、取消和临时副本清理。安装可选模型并启动正式服务后，`npm run e2e:models` 使用内置样例验证真实推理，设置 `$env:FULL_REVIEW=1` 可额外运行耗时较长的 MARS。`$env:PORT=4177; node tests/ocr-benchmark.mjs` 可复跑当前版本的 12 张文字样图。若 4186 端口同时运行 0.4.0，清除 PORT 后运行同一脚本可进行两版对比。
+
+如有明确标签的视频，按 `generated_*.mp4`（整段文生视频）与 `real_*.mp4`（相机拍摄）命名，在本地执行 `node tools/benchmark-video.mjs 目录 trace`，将 trace 换成 aegis 可在同一组样片上对照。工具输出逐条 SHA-256、原始分、命中/误报/漏报/未决和失败数。只有强信号对应生成或弱信号对应实拍才算与标签一致，未决也计入分母；人工编辑、来源不明或混合作品请另行评估。

@@ -42,6 +42,7 @@ export interface Asset {
 }
 export interface Audit extends Asset {
   origin?: VideoOrigin
+  review?: import('./review').Scores
   bytes: number
   format: string
   w: number

@@ -49,6 +49,8 @@ export interface WatermarkResult {
   text?: string;
   /** 文字识别分数，不是 AI 来源或合规置信度。 */
   confidence?: number;
+  /** 可选的本地 PP-OCRv5 复读结果；未尝试时省略。 */
+  paddle?: "hit" | "checked" | "unavailable";
   frameTime?: number;
   /** 视频平台水印或片尾引导线索，仅含固定平台名；不属于 AI 声明。 */
   platforms?: string[];

@@ -15,6 +15,8 @@ const cases = [
   ['GET', '/samples/journey.mp4', 200, '内置示例视频', 'video/mp4'],
   ['HEAD', '/ocr/lang/chi_sim.traineddata.gz', 200, '中文识别模型', 'application/octet-stream'],
   ['HEAD', '/ocr/hevc-decode.wasm.txt', 200, 'HEVC 解码模块', 'text/plain'],
+  ['HEAD', '/paddle/rec.onnx', 200, 'PaddleOCR 识别权重', 'application/octet-stream'],
+  ['GET', '/api/models', 200, '本机模型文件状态', 'application/json'],
   ['GET', '/api/assistant', 200, '助手状态（不调用模型）', 'application/json'],
   ['POST', '/', 404, '拒绝写入请求'],
   ['GET', '/not-found.html', 404, '缺失资源处理'],
@@ -24,7 +26,12 @@ let policy = ''
 for (const [method, path, expected, desc, type] of cases) {
   const r = await fetch(new URL(path, base), {
     method,
-    headers: path === '/api/assistant' ? { 'X-InkTrace-Client': 'assistant-v1' } : {},
+    headers:
+      path === '/api/models'
+        ? { 'X-InkTrace-Client': 'review-v1' }
+        : path === '/api/assistant'
+          ? { 'X-InkTrace-Client': 'assistant-v1' }
+          : {},
     redirect: 'error',
     signal: AbortSignal.timeout(8000),
   })
@@ -34,7 +41,10 @@ for (const [method, path, expected, desc, type] of cases) {
     policy = r.headers.get('content-security-policy') || ''
     ok &&= new TextDecoder().decode(bytes).includes('印迹 InkTrace') && policy.includes("connect-src 'self'")
   }
-  if (path === '/api/assistant') {
+  if (path === '/api/models') {
+    const info = JSON.parse(new TextDecoder().decode(bytes))
+    ok &&= ['trace', 'aegis', 'mars', 'ufd', 'sscd'].every((k) => typeof info.available?.[k] === 'boolean')
+  } else if (path === '/api/assistant') {
     const info = JSON.parse(new TextDecoder().decode(bytes))
     ok &&= info.model === 'deepseek-flash' && typeof info.configured === 'boolean'
   } else if (expected === 200) ok &&= Number(r.headers.get('content-length')) > 0
@@ -106,7 +116,7 @@ pre i{display:inline-block;user-select:none;margin-right:25px;width:36px;color:#
 <section id="source">${title('后端 · 服务源码', 'Node.js  /  HTTP')}
 <h1>本地服务如何处理请求</h1><p>监听本机回环地址，检查请求方法、主机名和文件路径，再读取构建目录中的资源。</p>
 <main><h2>serve.mjs<span>第 ${sourceStart + 1}–${sourceEnd} 行</span></h2><pre>${lines}</pre></main>
-<footer>文件在浏览器内检查。可选的 AI 助手接口只接受问题与受限文字摘要，不接收原始媒体。</footer></section></html>`
+<footer>基础检查在浏览器内完成。模型复核只在本机处理临时副本，云端助手不接收媒体。</footer></section></html>`
 await mkdir(join(root, '.evidence'), { recursive: true })
 await writeFile(join(root, '.evidence', 'service.html'), html)
 console.log('Report: .evidence/service.html')

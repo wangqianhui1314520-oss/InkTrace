@@ -1,4 +1,5 @@
-// Read-only static bundle + an optional same-origin text assistant on loopback.
+// Local static bundle + opt-in loopback model review and text assistant.
+import { createModelService } from './models.mjs'
 import { createAssistant } from './assistant.mjs'
 import { createServer } from 'node:http'
 import { readFile, stat } from 'node:fs/promises'
@@ -18,6 +19,10 @@ const types = {
   '.mov': 'video/quicktime',
   '.css': 'text/css; charset=utf-8',
   '.gz': 'application/octet-stream',
+  '.onnx': 'application/octet-stream',
+  '.mjs': 'text/javascript; charset=utf-8',
+  '.wasm': 'application/wasm',
+  '.json': 'application/json; charset=utf-8',
   '.txt': 'text/plain; charset=utf-8',
 }
 await stat(join(root, 'index.html')).catch(() => {
@@ -25,9 +30,11 @@ await stat(join(root, 'index.html')).catch(() => {
   process.exit(1)
 })
 const assistant = createAssistant()
+const models = createModelService()
 const server = createServer(async (req, res) => {
   try {
     if (![host + ':' + port, 'localhost:' + port].includes(req.headers.host)) throw Error()
+    if (req.url === '/api/models' || req.url?.startsWith('/api/models/')) return await models(req, res)
     if (req.url === '/api/assistant') return await assistant(req, res)
     if (!['GET', 'HEAD'].includes(req.method)) throw Error()
     let pathname = decodeURIComponent(new URL(req.url, 'http://' + host).pathname)

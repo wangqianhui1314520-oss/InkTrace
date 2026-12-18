@@ -16,3 +16,13 @@ InkTrace 0.3: adapted visible-label.ts and its tests add context-aware recogniti
 HEVC software decoder: @hevcjs/core 1.9.3 (MIT), https://github.com/lid-labs/hevc.js . The UMD wrapper is exposed as an ES module by adding a default export. License included in dist-video/ocr/LICENSE-hevc.txt and THIRD_PARTY.txt.
 
 InkTrace 0.4: adapted src/lib/detect/watermark.ts and types.ts add video-only platform cues using OCR geometry. Optional DeepSeek text guidance uses the official API; model weights and credentials are not distributed.
+InkTrace 1.0: adapted src/lib/detect/watermark.ts, its tests and types add a secondary in-browser OCR pass.
+PP-OCRv5 mobile detection/recognition and dictionary: PaddlePaddle/PaddleOCR, Apache-2.0, https://github.com/PaddlePaddle/PaddleOCR . The pinned ONNX models are unmodified; the character dictionary is extracted from their inference configuration. Model source URLs and SHA-256 are in tools/prepare-paddle.mjs.
+ONNX Runtime Web (MIT) and runtime dependencies are listed in THIRD_PARTY.txt.
+Optional model inference:
+- GPTTrace AI-video detector v8: https://huggingface.co/nakas/gpttrace-video-v8 (unmodified external weights, CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/); credits: https://huggingface.co/nakas/gpttrace-video-v8/blob/main/ATTRIBUTION.md .
+- AEGIS: MusapYildiz/ai_video_detection_benchmark, adapted inference-only network, MIT (ml/aegis/LICENSE).
+- MARS: https://github.com/VectorInstitute/mars and https://huggingface.co/vector-institute/mars .
+- Image features: OpenAI CLIP ViT-L/14 with the UniversalFakeDetect linear head (https://github.com/WisconsinAIVision/UniversalFakeDetect).
+- Thumbnail retrieval: SSCD disc_mixup (https://github.com/facebookresearch/sscd-copy-detection).
+Those optional checkpoints and Python environments are installed separately, not included in the source or release archive. No endorsement is implied.

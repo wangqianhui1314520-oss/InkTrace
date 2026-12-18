@@ -45,10 +45,14 @@ function excerpt(ctx: CanvasRenderingContext2D, w: number, h: number, pos: numbe
   out.fillRect(0, 0, width, height)
   out.filter = 'invert(1) contrast(1.8)'
   out.drawImage(ctx.canvas, x + margin, y + margin, sw, sh, margin, margin, sw, sh)
-  return stripe
+  return { stripe, left: x + margin, top: y + margin, right: x + margin + sw, bottom: y + margin + sh }
 }
 
-export async function scanCorners(worker: Worker, ctx: CanvasRenderingContext2D) {
+export async function scanCorners(
+  worker: Worker,
+  ctx: CanvasRenderingContext2D,
+  accept?: (text: string, box: { left: number; top: number; right: number; bottom: number }) => boolean,
+) {
   if (!ctx.canvas || !ctx.getImageData) return
   const { width: w, height: h } = ctx.canvas
   if (Math.min(w, h) < 200) return
@@ -56,10 +60,10 @@ export async function scanCorners(worker: Worker, ctx: CanvasRenderingContext2D)
     for (const word of ['AI-generated', 'AI 生成']) {
       const strip = excerpt(ctx, w, h, pos, word)
       if (!strip) continue
-      const { data } = await worker.recognize(strip, {}, { blocks: true, text: true })
+      const { data } = await worker.recognize(strip.stripe, {}, { blocks: true, text: true })
       const lines = (data.blocks ?? []).flatMap((b) => b.paragraphs.flatMap((p) => p.lines))
       const result = findVisibleAiLabel(lines)
-      if (result.found) return result
+      if (result.found && result.text && (!accept || accept(result.text, strip))) return result
       // Do not narrow an apparent longer caption: skipping a negation would change its meaning.
       break
     }

@@ -11,3 +11,12 @@ dist-video/
 .env.*
 *.pem
 *.key
+
+public/paddle/
+__pycache__/
+*.pyc
+*.pt
+*.pth
+*.onnx
+*.safetensors
+*.venv/

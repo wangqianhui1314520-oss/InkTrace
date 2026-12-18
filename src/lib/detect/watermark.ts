@@ -5,6 +5,7 @@ import type { Worker } from "tesseract.js";
 import type { WatermarkResult } from "./types";
 import { findVisibleAiLabel } from "./visible-label";
 import { accountPlatform, scanPlatforms } from "./platforms";
+import { lostContext, paddlePass } from "./paddle";
 
 const SCAN_TIMEOUT = 60000;
 
@@ -40,6 +41,8 @@ async function scanFrame(
   source: CanvasImageSource,
   srcW: number,
   srcH: number,
+  paddle: ReturnType<typeof paddlePass>,
+  deadline: number,
   video = false,
 ): Promise<WatermarkResult> {
   if (!srcW || !srcH) throw new Error("empty frame");
@@ -57,20 +60,37 @@ async function scanFrame(
   );
   // A handle that looks like a declaration is still an account, not a claim.
   // Never crop a declaration or drop its surrounding qualifiers.
-  const full = findVisibleAiLabel(video ? lines.filter((l) => !accountPlatform(l.text)) : lines);
-  const result = full.found ? full : (await scanCorners(worker, context)) ?? full;
+  const full = findVisibleAiLabel(lines.filter((l) => !accountPlatform(l.text)));
+  let first = full;
+  if (!full.found) {
+    // A corner crop must not remove surrounding account or negation text.
+    // Reject only the affected panel and keep checking the other corners.
+    const corner = await scanCorners(worker, context, (text, strip) => {
+      if (accountPlatform(text)) return false;
+      return !lines.some((line) => {
+        if (!lostContext(text, line)) return false;
+        if (!line.bbox) return true;
+        const { x0, y0, x1, y1 } = line.bbox;
+        return x1 > strip.left && x0 < strip.right && y1 > strip.top && y0 < strip.bottom;
+      });
+    });
+    if (corner) first = corner;
+  }
+  let platforms: string[] = [];
   if (video && lines.length) {
     // Supplemental provenance hints must not change an AI verdict.
-    const platforms = await scanPlatforms(worker, context, lines).catch(() => []);
-    if (platforms.length) return { ...result, platforms };
+    platforms = await scanPlatforms(worker, context, lines).catch(() => []);
   }
-  return result;
+  const result = await paddle.review(context, first, deadline, lines);
+  return platforms.length ? { ...result, platforms } : result;
 }
 
 export function detectWatermark(file: File): Promise<WatermarkResult> {
   return new Promise((resolve) => {
     const image = new Image();
     const url = URL.createObjectURL(file);
+    const paddle = paddlePass();
+    const deadline = Date.now() + SCAN_TIMEOUT;
     let worker: Worker | undefined;
     let settled = false;
     const finish = (result: WatermarkResult) => {
@@ -79,6 +99,7 @@ export function detectWatermark(file: File): Promise<WatermarkResult> {
       clearTimeout(guard);
       URL.revokeObjectURL(url);
       image.onload = image.onerror = null;
+      paddle.dispose();
       if (worker) void worker.terminate();
       resolve(result);
     };
@@ -95,7 +116,7 @@ export function detectWatermark(file: File): Promise<WatermarkResult> {
             void worker.terminate();
             return;
           }
-          finish(await scanFrame(worker, image, image.naturalWidth, image.naturalHeight));
+          finish(await scanFrame(worker, image, image.naturalWidth, image.naturalHeight, paddle, deadline));
         } catch {
           finish({ found: false, method: "ocr", error: true });
         }
@@ -108,12 +129,14 @@ export function detectWatermark(file: File): Promise<WatermarkResult> {
 /** InkTrace 0.2: reuse one worker for every sampled video frame, including corner OCR.
  * A timeout/worker failure is evidence of a limited scan, not a negative frame. */
 export function videoOcr(signal: AbortSignal) {
+  const paddle = paddlePass();
   let worker: Worker | undefined;
   let closed = false;
   let interrupt: (() => void) | undefined;
   function dispose() {
     closed = true;
     signal.removeEventListener("abort", dispose);
+    paddle.dispose();
     interrupt?.();
     if (worker) void worker.terminate();
     worker = undefined;
@@ -128,6 +151,7 @@ export function videoOcr(signal: AbortSignal) {
       frameTime: time,
     };
     if (closed) return failure;
+    const deadline = Date.now() + SCAN_TIMEOUT;
     let guard: number | undefined;
     try {
       const timedOut = new Promise<never>((_, reject) => {
@@ -148,6 +172,8 @@ export function videoOcr(signal: AbortSignal) {
           video,
           "videoWidth" in video ? video.videoWidth : video.width,
           "videoHeight" in video ? video.videoHeight : video.height,
+          paddle,
+          deadline,
           true,
         ),
         timedOut,

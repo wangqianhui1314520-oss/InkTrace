@@ -20,6 +20,7 @@ import {
   X,
 } from 'lucide-react'
 import { referenceView } from './lib/source'
+import { Review } from './Review'
 import { Assistant, Reference } from './Assistant'
 import { Knowledge } from './Knowledge'
 import { Dialog, Help, Authorize, Stamp } from './Dialogs'
@@ -49,7 +50,7 @@ const tabs = [
   ['自查记录', '自查记录', '本机保留最近 30 次自查结果及缩略图，可随时查看并导出报告。'],
 ]
 const icons = [ScanLine, Images, History]
-type Modal = 'knowledge' | 'help' | 'stamp' | 'rights' | number | null
+type Modal = 'review' | 'knowledge' | 'help' | 'stamp' | 'rights' | number | null
 
 function Wave() {
   return (
@@ -227,7 +228,15 @@ export function App() {
   }
   function changeAssets(next: Asset[]) {
     setLibrary(next)
-    if (report && file) storeReport({ ...report, ...matchLibrary(report, next) })
+    if (report && file) {
+      const updated = { ...report, ...matchLibrary(report, next) }
+      if (report.review?.sscd) {
+        updated.review = { ...report.review }
+        delete updated.review.sscd
+        if (!Object.keys(updated.review).length) delete updated.review
+      }
+      storeReport(updated)
+    }
   }
   async function importFiles(files: File[]) {
     if (importing || !files.length) return
@@ -307,6 +316,7 @@ export function App() {
         rows: findings(report),
         rights: rightsLines(report.rights, !!report.video),
         video: report.video,
+        review: report,
         note: report.rights.note,
       })
       download(pdf, fileBase(report.name) + '-自查报告.pdf')
@@ -380,7 +390,7 @@ export function App() {
           {tab === 0 ? (
             <span className="safe-note flex">
               <LockKeyhole size={15} />
-              文件仅在本机处理，不会上传至服务器
+              文件仅在本机检测，不上传云端
             </span>
           ) : (
             <div className="flex manage">
@@ -435,6 +445,8 @@ export function App() {
             )}
             <ListPanel
               traceSource={() => setAssistantOpen(true)}
+              review={() => setModal('review')}
+              hasFile={!!file}
               report={report}
               busy={busy}
               open={(i) => setModal(i === 4 && report ? 'rights' : i)}
@@ -558,6 +570,16 @@ export function App() {
       />
       {reference && <Reference asset={reference} close={() => editReference(null)} save={saveReference} />}
       {modal === 'knowledge' && <Knowledge topic={topic} close={modalOff} />}
+      {modal === 'review' && report && (
+        <Review
+          key={report.id}
+          file={file}
+          report={report}
+          library={library}
+          save={storeReport}
+          close={modalOff}
+        />
+      )}
       {modal === 'help' && <Help close={modalOff} />}
       {typeof modal === 'number' && (
         <Detail

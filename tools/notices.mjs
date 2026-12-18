@@ -14,4 +14,10 @@ for (const [dir, pkg] of Object.entries(lock.packages)) {
     ].join('\n'),
   )
 }
-writeFileSync('THIRD_PARTY.txt', parts.join('\n\n----------------\n\n'))
+writeFileSync(
+  'THIRD_PARTY.txt',
+  parts
+    .join('\n\n----------------\n\n')
+    .replace(/[ \t\r]+$/gm, '')
+    .trimEnd() + '\n',
+)
