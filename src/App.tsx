@@ -6,6 +6,7 @@ import {
   Check,
   CircleHelp,
   BookOpen,
+  Link2,
   Clock3,
   FolderOpen,
   History,
@@ -18,6 +19,8 @@ import {
   Trash2,
   X,
 } from 'lucide-react'
+import { referenceView } from './lib/source'
+import { Assistant, Reference } from './Assistant'
 import { Knowledge } from './Knowledge'
 import { Dialog, Help, Authorize, Stamp } from './Dialogs'
 import { Detail, Picker, Preview, ListPanel } from './Workbench'
@@ -92,6 +95,8 @@ export function App() {
     [importing, setImporting] = useState('')
   const [message, notify] = useState(''),
     [remove, confirm] = useState<Asset[] | null>(null)
+  const [reference, editReference] = useState<Asset | null>(null)
+  const [assistantOpen, setAssistantOpen] = useState(false)
   const request = useRef(0)
   const [topic, setTopic] = useState<number>()
   const [deep, setDeep] = useState(false)
@@ -104,6 +109,7 @@ export function App() {
   const chooseLibrary = useRef<HTMLInputElement>(null)
   const modalOff = () => setModal(null)
   const go = (index: number) => {
+    setAssistantOpen(false)
     setTab(index)
     modalOff()
     window.scrollTo(0, 0)
@@ -192,7 +198,7 @@ export function App() {
   )
   useEffect(() => {
     function paste(e: ClipboardEvent) {
-      if (tab !== 0 || modal !== null || busy || remove || !e.clipboardData?.files.length) return
+      if (tab !== 0 || modal !== null || busy || reference || remove || !e.clipboardData?.files.length) return
       e.preventDefault()
       void check(Array.from(e.clipboardData.files))
     }
@@ -205,7 +211,7 @@ export function App() {
       window.removeEventListener('drop', prevent)
       window.removeEventListener('dragover', prevent)
     }
-  }, [check, tab, modal, busy, remove])
+  }, [check, tab, modal, busy, remove, reference])
   async function sample(path: string, name: string) {
     setBusy(true)
     try {
@@ -261,6 +267,15 @@ export function App() {
       notify('本地存储不足，新增素材仅在本页保留。')
     }
     setImporting('')
+  }
+  function saveReference(url: string) {
+    if (!reference) return
+    const saved = { ...reference, referenceUrl: url || undefined }
+    changeAssets(library.map((a) => (a.id === saved.id ? saved : a)))
+    editReference(null)
+    void update('assets', [saved])
+      .then(() => notify(url ? '已登记参考链接' : '已移除参考链接'))
+      .catch(() => notify('本地存储不可用，本次更改仅在本页生效。'))
   }
   async function deleteItems() {
     if (!remove) return
@@ -406,7 +421,7 @@ export function App() {
                 key={file ? url : report?.id}
                 clear={clear}
                 stamp={() => setModal('stamp')}
-                pause={modal !== null}
+                pause={modal !== null || assistantOpen}
                 deepen={() => {
                   if (file && report) {
                     setDeep(true)
@@ -419,6 +434,7 @@ export function App() {
               <Picker deep={deep} onMode={setDeep} choose={check} sample={sample} busy={busy} />
             )}
             <ListPanel
+              traceSource={() => setAssistantOpen(true)}
               report={report}
               busy={busy}
               open={(i) => setModal(i === 4 && report ? 'rights' : i)}
@@ -494,6 +510,10 @@ export function App() {
                           <Trash2 size={16} />
                         </button>
                       </div>
+                      <button className="source-entry" disabled={lock} onClick={() => editReference(a)}>
+                        <Link2 size={15} />
+                        {a.referenceUrl ? '编辑来源链接' : '登记来源链接'}
+                      </button>
                     </div>
                   ))}
                 </div>
@@ -530,6 +550,13 @@ export function App() {
           </a>
         </footer>
       </main>
+      <Assistant
+        report={tab === 0 ? referenceView(report, library) : null}
+        busy={busy}
+        open={assistantOpen}
+        setOpen={setAssistantOpen}
+      />
+      {reference && <Reference asset={reference} close={() => editReference(null)} save={saveReference} />}
       {modal === 'knowledge' && <Knowledge topic={topic} close={modalOff} />}
       {modal === 'help' && <Help close={modalOff} />}
       {typeof modal === 'number' && (

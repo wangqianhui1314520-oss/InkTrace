@@ -14,3 +14,5 @@ Video demuxing and export: Mediabunny 1.66.8, MPL-2.0, upstream sources https://
 
 InkTrace 0.3: adapted visible-label.ts and its tests add context-aware recognition; watermark.ts supports sampled canvases. tools/prepare-ocr.mjs bundles an offline HEVC decoder.
 HEVC software decoder: @hevcjs/core 1.9.3 (MIT), https://github.com/lid-labs/hevc.js . The UMD wrapper is exposed as an ES module by adding a default export. License included in dist-video/ocr/LICENSE-hevc.txt and THIRD_PARTY.txt.
+
+InkTrace 0.4: adapted src/lib/detect/watermark.ts and types.ts add video-only platform cues using OCR geometry. Optional DeepSeek text guidance uses the official API; model weights and credentials are not distributed.

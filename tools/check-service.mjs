@@ -1,4 +1,4 @@
-// Inspect the running read-only service. No credentials, external requests or user media.
+// Inspect the running local service. No credentials, external requests or user media.
 import { readFile, writeFile, mkdir } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { join } from 'node:path'
@@ -15,20 +15,29 @@ const cases = [
   ['GET', '/samples/journey.mp4', 200, '内置示例视频', 'video/mp4'],
   ['HEAD', '/ocr/lang/chi_sim.traineddata.gz', 200, '中文识别模型', 'application/octet-stream'],
   ['HEAD', '/ocr/hevc-decode.wasm.txt', 200, 'HEVC 解码模块', 'text/plain'],
+  ['GET', '/api/assistant', 200, '助手状态（不调用模型）', 'application/json'],
   ['POST', '/', 404, '拒绝写入请求'],
   ['GET', '/not-found.html', 404, '缺失资源处理'],
 ]
 const checks = []
 let policy = ''
 for (const [method, path, expected, desc, type] of cases) {
-  const r = await fetch(new URL(path, base), { method, redirect: 'error', signal: AbortSignal.timeout(8000) })
+  const r = await fetch(new URL(path, base), {
+    method,
+    headers: path === '/api/assistant' ? { 'X-InkTrace-Client': 'assistant-v1' } : {},
+    redirect: 'error',
+    signal: AbortSignal.timeout(8000),
+  })
   let ok = r.status === expected && (!type || r.headers.get('content-type')?.startsWith(type))
   const bytes = await r.arrayBuffer()
   if (method === 'GET' && path === '/') {
     policy = r.headers.get('content-security-policy') || ''
     ok &&= new TextDecoder().decode(bytes).includes('印迹 InkTrace') && policy.includes("connect-src 'self'")
   }
-  if (expected === 200) ok &&= Number(r.headers.get('content-length')) > 0
+  if (path === '/api/assistant') {
+    const info = JSON.parse(new TextDecoder().decode(bytes))
+    ok &&= info.model === 'deepseek-flash' && typeof info.configured === 'boolean'
+  } else if (expected === 200) ok &&= Number(r.headers.get('content-length')) > 0
   if (method === 'HEAD') ok &&= bytes.byteLength === 0
   if (type === 'video/mp4') ok &&= new TextDecoder().decode(bytes.slice(4, 8)) === 'ftyp'
   checks.push({ method, path, desc, expected, status: r.status, ok })
@@ -92,12 +101,12 @@ pre i{display:inline-block;user-select:none;margin-right:25px;width:36px;color:#
 <h1>HTTP 请求实测</h1><p>目标地址：${esc(base.origin)}　 ·　 Node.js ${process.version}　 ·　 仅使用项目内置资源</p>
 <main><h2>请求与响应<span>${passed} / ${checks.length} 项符合预期</span></h2>
 <table><thead><tr><th>方法</th><th>请求路径</th><th>检查内容</th><th>预期状态</th><th>实际状态</th><th>结果</th></tr></thead><tbody>${table}</tbody></table></main>
-<footer>检查说明：本地服务只提供静态资源。写入请求和不存在的路径应返回 404，符合预期即为通过。</footer></section>
+<footer>检查说明：静态路径仅供读取。向首页写入或请求不存在的路径应返回 404，符合预期即为通过。</footer></section>
 <hr>
 <section id="source">${title('后端 · 服务源码', 'Node.js  /  HTTP')}
-<h1>只读服务如何处理请求</h1><p>监听本机回环地址，检查请求方法、主机名和文件路径，再读取构建目录中的资源。</p>
+<h1>本地服务如何处理请求</h1><p>监听本机回环地址，检查请求方法、主机名和文件路径，再读取构建目录中的资源。</p>
 <main><h2>serve.mjs<span>第 ${sourceStart + 1}–${sourceEnd} 行</span></h2><pre>${lines}</pre></main>
-<footer>文件检查在浏览器内执行。此处展示实际服务源码摘录，没有上传或保存原文件的接口。</footer></section></html>`
+<footer>文件在浏览器内检查。可选的 AI 助手接口只接受问题与受限文字摘要，不接收原始媒体。</footer></section></html>`
 await mkdir(join(root, '.evidence'), { recursive: true })
 await writeFile(join(root, '.evidence', 'service.html'), html)
 console.log('Report: .evidence/service.html')

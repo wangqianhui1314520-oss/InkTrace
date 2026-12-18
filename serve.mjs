@@ -1,4 +1,5 @@
-// Read-only local host for the production bundle. No upload or API routes.
+// Read-only static bundle + an optional same-origin text assistant on loopback.
+import { createAssistant } from './assistant.mjs'
 import { createServer } from 'node:http'
 import { readFile, stat } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
@@ -23,13 +24,12 @@ await stat(join(root, 'index.html')).catch(() => {
   console.error('Missing dist-video. Run npm run build first.')
   process.exit(1)
 })
+const assistant = createAssistant()
 const server = createServer(async (req, res) => {
   try {
-    if (
-      !['GET', 'HEAD'].includes(req.method) ||
-      ![host + ':' + port, 'localhost:' + port].includes(req.headers.host)
-    )
-      throw Error()
+    if (![host + ':' + port, 'localhost:' + port].includes(req.headers.host)) throw Error()
+    if (req.url === '/api/assistant') return await assistant(req, res)
+    if (!['GET', 'HEAD'].includes(req.method)) throw Error()
     let pathname = decodeURIComponent(new URL(req.url, 'http://' + host).pathname)
     if (pathname === '/') pathname = '/index.html'
     if (!/^\/[a-zA-Z0-9_.\/-]+$/.test(pathname)) throw Error()

@@ -2,11 +2,20 @@ import { BlobSource, EncodedPacketSink, Input, MP4, QTFF, WEBM } from 'mediabunn
 import { isAiDst } from './detect/formats'
 import { GEN_SIGNATURES } from './detect/signatures'
 import type { LabelInfo } from './labels'
+import { sourceLink } from './sourceLink'
+
+/** File declarations only. Neither a service name nor a wrapper proves first publication. */
+export type VideoOrigin = {
+  propagator?: string
+  links?: string[]
+  containers?: string[]
+}
 
 type VideoMetadata = {
   label: LabelInfo | null
   /** Original fields for remuxing only. Keep out of the report and history. */
   raw?: string
+  origin?: VideoOrigin
   c2pa: boolean
   dst: string | null
   hints: string[]
@@ -44,7 +53,18 @@ function decodeTag(value: unknown) {
   return ''
 }
 
-function readTag(value: unknown, carrier: string): Pick<VideoMetadata, 'label' | 'raw'> {
+// Restrict the public hint to a service name/code. Never expose PropagateID or reserved data.
+function knownField(value: string, max: number) {
+  if (value.length > max || !/^[\p{L}\p{N}][\p{L}\p{N} ._·（）()&+-]*$/u.test(value)) return false
+  const key = value.normalize('NFKC').replace(/[ ._-]/g, '')
+  return !/^(?:0+|na|unknown|null|none|undefined|unspecified|未知|不详|不明|无|暂无|未填(?:写)?|未提供|未指定|未知平台|未知服务商)$/i.test(
+    key,
+  )
+}
+
+type Declaration = Pick<VideoMetadata, 'label' | 'raw' | 'origin'>
+
+function readTag(value: unknown, carrier: string): Declaration {
   const raw = decodeTag(value).replace(/\0+$/, '').trim()
   let fields
   try {
@@ -60,9 +80,35 @@ function readTag(value: unknown, carrier: string): Pick<VideoMetadata, 'label' |
   const validExtras = ['ContentPropagator', 'PropagateID', 'ReservedCode1', 'ReservedCode2'].every(
     (key) => fields?.[key] === undefined || typeof fields[key] === 'string',
   )
-  const paired = Boolean(field(fields?.ContentPropagator)) === Boolean(field(fields?.PropagateID))
+  const propagator = field(fields?.ContentPropagator)
+  const propagationId = field(fields?.PropagateID)
+  const emptyPair = !fields?.ContentPropagator && !fields?.PropagateID
+  const paired = emptyPair || (!!propagator && !!propagationId)
   const complete = !!producer && !!id && /^[123]$/.test(label) && validExtras && paired
-  return { label: { producer, id, label, carrier, complete }, ...(complete ? { raw } : {}) }
+  const result: Declaration = { label: { producer, id, label, carrier, complete } }
+  if (complete) {
+    result.raw = raw
+    // The first write mirrors both producer fields, not a separate distribution event.
+    if (
+      (propagator !== producer || propagationId !== id) &&
+      knownField(propagator, 80) &&
+      knownField(propagationId, 128)
+    ) {
+      result.origin = { propagator }
+    }
+  }
+  return result
+}
+
+function hasWechatWrapper(value: unknown) {
+  const text = decodeTag(value)
+  if (!text || text.length > 4096) return false
+  try {
+    const version = JSON.parse(text)?.WXVer
+    return Number.isInteger(version) && version > 0 && version <= 0xffffffff
+  } catch {
+    return false
+  }
 }
 
 // ISO BMFF ContentProvenanceBox: version/flags follow the extended type, then a null-terminated purpose.
@@ -101,13 +147,25 @@ export async function videoMetadata(file: File): Promise<VideoMetadata> {
     const format = await input.getFormat()
     const carrier = format === WEBM ? 'WebM SimpleTag' : format === QTFF ? 'MOV AIGC' : 'MP4 AIGC'
     const tags = (await input.getMetadataTags()).raw ?? {}
-    let record: Pick<VideoMetadata, 'label' | 'raw'> = { label: null }
+    let record: Declaration = { label: null }
+    const links = new Set<string>()
+    let wechat = false
     let copyright = ''
     const tools: string[] = []
     for (const [key, value] of Object.entries(tags)) {
       if (/^(?:com\.apple\.quicktime\.)?aigc$/i.test(key)) {
         // Multiple differently named declarations are ambiguous, so never silently remux just one.
         record = readTag(record.label ? null : value, carrier)
+      } else if (/^wxMeta$/i.test(key)) {
+        wechat ||= hasWechatWrapper(value)
+      } else if (
+        links.size < 4 &&
+        /^(?:url|purl|source|source_url|webpage_url|comment|description|©cmt|com\.apple\.quicktime\.(?:comment|description))$/i.test(
+          key,
+        )
+      ) {
+        const link = sourceLink(decodeTag(value))
+        if (link) links.add(link)
       } else if (/^(?:copyright|©cpy|cprt|com\.apple\.quicktime\.copyright)$/i.test(key)) {
         copyright ||= field(decodeTag(value))
       } else if (
@@ -115,6 +173,11 @@ export async function videoMetadata(file: File): Promise<VideoMetadata> {
       ) {
         tools.push(field(decodeTag(value)))
       }
+    }
+    if (links.size || wechat) {
+      const origin = (record.origin ??= {})
+      if (links.size) origin.links = [...links]
+      if (wechat) origin.containers = ['微信封装']
     }
     if (record.label?.producer) tools.push(record.label.producer)
     const hints = new Set<string>()

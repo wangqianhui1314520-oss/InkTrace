@@ -1,3 +1,4 @@
+import type { VideoOrigin } from './videoMetadata'
 import { analyzeBuffer } from './detect/formats'
 import { detectWatermark } from './detect/watermark'
 import { visibleLabelState } from './detect/visible-label'
@@ -37,8 +38,10 @@ export interface Asset {
   fp: Fingerprint
   time: number
   video?: VideoInfo
+  referenceUrl?: string
 }
 export interface Audit extends Asset {
+  origin?: VideoOrigin
   bytes: number
   format: string
   w: number
@@ -50,7 +53,14 @@ export interface Audit extends Asset {
   hints: string[]
   copyright: string
   libraryCount: number
-  matches: { id: string; score: number; name: string; time?: number; referenceTime?: number }[]
+  matches: {
+    id: string
+    score: number
+    name: string
+    referenceUrl?: string
+    time?: number
+    referenceTime?: number
+  }[]
   rights: Rights
 }
 export type Finding = {
@@ -137,7 +147,13 @@ export function matchLibrary(query: Comparable, assets: Asset[]) {
       for (const y of candidates(a)) {
         const { kind, score } = compare(x.fp, y.fp)
         if (kind !== 'other' && score > (best?.score ?? 0))
-          best = { id: a.id, name: a.name, score, time: x.time, referenceTime: y.time }
+          best = {
+            id: a.id,
+            name: a.name,
+            score,
+            time: x.time,
+            referenceTime: y.time,
+          }
       }
     }
     if (best) matches.push(best)
@@ -182,11 +198,12 @@ export async function audit(
     })
     signal.throwIfAborted()
     progress('正在核对原片的元数据与素材…')
-    const { label, c2pa, dst, hints, copyright } = await videoMetadata(file)
+    const { label, c2pa, dst, hints, copyright, origin } = await videoMetadata(file)
     signal.throwIfAborted()
     return {
       ...common,
       ...asset,
+      origin,
       label,
       c2pa,
       dst,

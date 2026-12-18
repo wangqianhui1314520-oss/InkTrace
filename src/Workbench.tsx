@@ -3,6 +3,7 @@ import {
   FileCheck2,
   BookOpen,
   ScanEye,
+  Sparkles,
   Eye,
   Layers,
   ScanSearch,
@@ -335,6 +336,7 @@ export function Preview({
   )
 }
 export function ListPanel({
+  traceSource,
   report,
   busy,
   open,
@@ -344,6 +346,7 @@ export function ListPanel({
   report: Audit | null
   busy: boolean
   open: (i: number) => void
+  traceSource: () => void
   exportPdf: () => void
   exporting: boolean
 }) {
@@ -393,6 +396,13 @@ export function ListPanel({
           )
         })}
       </div>
+      {report && (
+        <button className="source-cta" onClick={traceSource}>
+          <Sparkles size={16} />
+          {report.video ? '这个视频从哪来？' : '这张图片从哪来？'}
+          <ChevronRight size={14} />
+        </button>
+      )}
       <button className="secondary export" disabled={!report || exporting} onClick={exportPdf}>
         {exporting ? <LoaderCircle className="spin" /> : <FileDown />}
         {exporting ? '正在生成报告…' : '导出自查报告'}

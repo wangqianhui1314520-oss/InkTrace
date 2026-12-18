@@ -1,5 +1,6 @@
 import { Buffer } from 'node:buffer'
 import { describe, expect, it } from 'vitest'
+import { sourceLink } from './sourceLink'
 import { makeVideoLabel, videoMetadata } from './videoMetadata'
 
 // Minimal containers without codecs exercise the actual demuxer on every unit test run.
@@ -138,8 +139,149 @@ describe('短视频二次封装', () => {
     const result = await videoMetadata(movie({ wxMeta: '{"WXVer":123}', AIGC: raw, encoder: 'Lavf58' }))
     expect(result.label).toMatchObject({ label: '1', producer: 'PRODUCER-01', id: 'ID-01', complete: true })
     expect(result.raw).toBe(raw)
+    expect(result.origin).toEqual({ containers: ['微信封装'] })
   })
   it('普通平台视频 ID 与编码器字段不是 AIGC 声明', async () => {
-    expect((await videoMetadata(movie({ comment: 'vid:example-1234', encoder: 'Lavf58' }))).label).toBeNull()
+    const result = await videoMetadata(movie({ comment: 'vid:example-1234', encoder: 'Lavf58' }))
+    expect(result.label).toBeNull()
+    expect(result).not.toHaveProperty('origin')
+  })
+})
+
+describe('仅返回有据可查的来源线索', () => {
+  const fields = {
+    ...JSON.parse(original).AIGC,
+    ContentPropagator: '分发服务-01',
+    PropagateID: 'distribution-01',
+    ReservedCode2: 'internal-only',
+  }
+  const douyin = 'https://www.douyin.com/video/7123456789012345678'
+  const bilibili = 'https://www.bilibili.com/video/BV1xx411c7mD'
+  const youtube = 'https://www.youtube.com/watch?v=AbCDef_12-3'
+  const kuaishou = 'https://www.kuaishou.com/short-video/3abc123456xyz'
+
+  it('初次生成时传播字段镜像不算新线索；保留工具提示', async () => {
+    const result = await videoMetadata(movie({ AIGC: original, encoder: 'OpenAI' }))
+    expect(result).not.toHaveProperty('origin')
+    expect(result.hints).toContain('OpenAI')
+  })
+
+  it('MP4、MOV、WebM 只公开传播服务名，不公开传播编号、预留字段或扩展', async () => {
+    const raw = JSON.stringify({ AIGC: { ...fields, Url: douyin } })
+    for (const file of [movie({ AIGC: raw }), movie({ AIGC: raw }, undefined, true), webm(raw)]) {
+      const result = await videoMetadata(file)
+      expect(result.origin).toEqual({ propagator: fields.ContentPropagator })
+      expect(result.raw).toBe(raw)
+    }
+  })
+
+  it('非法传播字段即使均被清空也不得作为完整声明保留', async () => {
+    for (const invalid of [' '.repeat(2), 'x'.repeat(513), 'bad\nvalue']) {
+      const result = await videoMetadata(
+        movie({ AIGC: JSON.stringify({ ...fields, ContentPropagator: invalid, PropagateID: invalid }) }),
+      )
+      expect(result.label?.complete).toBe(false)
+      expect(result.raw).toBeUndefined()
+      expect(result.origin).toBeUndefined()
+    }
+  })
+  it('异常、冲突、缺失、超长、未知值或夹带链接的传播字段均不展示', async () => {
+    for (const patch of [
+      { Label: '4' },
+      { ProduceID: '' },
+      { ContentPropagator: null },
+      { ContentPropagator: '未知' },
+      { ContentPropagator: 'U n k n o w n' },
+      { ContentPropagator: '名'.repeat(81) },
+      { ContentPropagator: douyin },
+      { ContentPropagator: '名称\u200b' },
+      { PropagateID: ' ' },
+      { PropagateID: '0' },
+      { PropagateID: 'N/A' },
+      { PropagateID: 42 },
+      { PropagateID: 'x'.repeat(129) },
+    ]) {
+      const result = await videoMetadata(movie({ AIGC: JSON.stringify({ ...fields, ...patch }) }))
+      expect(result).not.toHaveProperty('origin')
+    }
+    const conflict = await videoMetadata(movie({ AIGC: JSON.stringify(fields), aigc: original }))
+    expect(conflict).not.toHaveProperty('origin')
+  })
+
+  it('从指定字段提取并去重 HTTPS 作品页，与封装和传播声明并存', async () => {
+    const result = await videoMetadata(
+      movie({
+        wxMeta: '{"WXVer":1,"other":"not-for-display"}',
+        AIGC: JSON.stringify(fields),
+        source_url: douyin,
+        comment: douyin + '/',
+        description: bilibili + '/',
+        purl: youtube,
+        url: kuaishou,
+      }),
+    )
+    expect(result.origin).toEqual({
+      propagator: fields.ContentPropagator,
+      containers: ['微信封装'],
+      links: [douyin, bilibili, youtube, kuaishou],
+    })
+  })
+
+  it('规范化主域、大小写和路径末尾斜杠；保留作品 ID 大小写', async () => {
+    expect(sourceLink('  ' + douyin + '/  ')).toBe(douyin)
+    const result = await videoMetadata(
+      movie({
+        webpage_url: 'HTTPS://YOUTUBE.COM/shorts/AbCDef_12-3/',
+        source: 'https://bilibili.com/video/av123456',
+      }),
+    )
+    expect(result.origin?.links).toEqual([
+      'https://www.youtube.com/shorts/AbCDef_12-3',
+      'https://www.bilibili.com/video/av123456',
+    ])
+  })
+
+  it('不从标题、工具、版权、私有字段、载荷或普通 ID 猜测作品链接', async () => {
+    const result = await videoMetadata(
+      movie(
+        { title: douyin, encoder: bilibili, copyright: youtube, vid: kuaishou, extension: douyin },
+        box('mdat', Buffer.from('wxMeta {"WXVer":1} ' + douyin)),
+      ),
+    )
+    expect(result).not.toHaveProperty('origin')
+  })
+
+  it.each([
+    'http://www.douyin.com/video/7123456789012345678',
+    'https://v.douyin.com/example/',
+    'https://b23.tv/example',
+    'https://youtu.be/AbCDef_12-3',
+    'https://www.douyin.com.evil.test/video/7123456789012345678',
+    'https://www.douyin.com@evil.test/video/7123456789012345678',
+    'https://www.douyin.com:444/video/7123456789012345678',
+    'https://www.douyin.com/user/7123456789012345678',
+    'https://WWW.DOUYIN。COM/video/7123456789012345678',
+    'https://www.douyin.com/\nvideo/7123456789012345678',
+    'https://www.douyin.com/../video/7123456789012345678',
+    'https://www.douyin.com/%2e%2e/video/7123456789012345678',
+    'https://www.youtube.com/redirect?q=' + douyin,
+    'https://www.youtube.com/watch?v=short',
+    douyin + '?share_id=example',
+    bilibili + '#example',
+    youtube + '&t=3',
+    youtube + '/',
+    kuaishou + '/another-page',
+    '转载自 ' + douyin,
+  ])('拒绝非规范链接：%s', async (url) => {
+    expect(sourceLink(url)).toBeNull()
+    expect(await videoMetadata(movie({ url }))).not.toHaveProperty('origin')
+  })
+
+  it('损坏、不含有效版本或仅在其他字段提到的 wxMeta 不是封装证据', async () => {
+    for (const wxMeta of ['{', '{}', '{"WXVer":0}', '{"WXVer":"abc"}', '{"WXVer":-1}', '{"WXVer":1.5}']) {
+      expect(await videoMetadata(movie({ wxMeta, comment: 'wxMeta {"WXVer":1}' }))).not.toHaveProperty(
+        'origin',
+      )
+    }
   })
 })

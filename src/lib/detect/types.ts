@@ -50,6 +50,8 @@ export interface WatermarkResult {
   /** 文字识别分数，不是 AI 来源或合规置信度。 */
   confidence?: number;
   frameTime?: number;
+  /** 视频平台水印或片尾引导线索，仅含固定平台名；不属于 AI 声明。 */
+  platforms?: string[];
   error?: boolean;
   /** 以下字段仅为读取旧版边缘扫描报告保留。 */
   candidate?: boolean;

@@ -1,6 +1,6 @@
 {
   "name": "inktrace-studio",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "license": "Apache-2.0",
@@ -9,6 +9,7 @@
     "build": "node tools/prepare-ocr.mjs && tsc --noEmit && vite build --outDir dist-video",
     "start": "node serve.mjs",
     "test": "vitest run --dir src",
+    "test:assistant": "node --test tests/assistant-api.mjs && node tests/assistant.mjs",
     "e2e": "node tests/browser.mjs && node tests/formats.mjs && node tests/video.mjs"
   },
   "dependencies": {

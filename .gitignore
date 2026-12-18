@@ -6,3 +6,8 @@ public/ocr/
 .evidence/
 
 dist-video/
+
+.env
+.env.*
+*.pem
+*.key

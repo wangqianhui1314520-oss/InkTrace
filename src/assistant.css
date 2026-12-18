@@ -1,0 +1,353 @@
+.ia-panel[hidden],
+.ia-fab[hidden],
+.ia-chat[hidden] {
+  display: none;
+}
+.ia-fab,
+.ia-panel {
+  position: fixed;
+  right: max(18px, env(safe-area-inset-right));
+  bottom: max(18px, env(safe-area-inset-bottom));
+  z-index: 3;
+  box-shadow:
+    0 12px 48px #192f6725,
+    0 2px 10px #16397210;
+}
+.ia-fab,
+.ia-symbol,
+.ia-compose form button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(130deg, #377afa, #5042de);
+  color: white;
+}
+.ia-fab {
+  border: 1px solid #ffffff50;
+  border-radius: 28px;
+  gap: 8px;
+  height: 46px;
+  padding: 0 17px;
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: 0 6px 17px #315cf03d;
+}
+.ia-fab:hover {
+  filter: brightness(1.1);
+}
+.ia-panel {
+  border-radius: 22px;
+  border: 1px solid #d5e2ff;
+  width: min(398px, calc(100vw - 32px));
+  display: flex;
+  flex-direction: column;
+  background: white;
+  height: min(650px, calc(100dvh - 38px));
+  overflow: hidden;
+  isolation: isolate;
+  font-size: 14px;
+  line-height: 1.65;
+  color: #2b3b55;
+}
+.ia-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 15px 16px 14px 20px;
+  border-bottom: 1px solid #e5edfc;
+  background: linear-gradient(102deg, #f3f7ff, #fff);
+}
+.ia-head .icon-btn {
+  display: grid;
+  place-items: center;
+}
+.ia-symbol {
+  width: 39px;
+  height: 39px;
+  border-radius: 13px;
+  margin-right: 2px;
+}
+.ia-head h2 {
+  font-size: 17px;
+  line-height: 1.4;
+}
+.ia-head small {
+  color: #5670ad;
+  font-size: 12px;
+}
+.ia-chat {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+.ia-flow,
+.ia-settings {
+  padding: 17px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.ia-flow {
+  background: #f7f9fe;
+}
+.ia-evidence,
+.ia-welcome {
+  border: 1px solid #e1e8f8;
+  border-radius: 15px;
+  background: #fff;
+  padding: 16px;
+  box-shadow: 0 2px 10px #17306105;
+}
+.ia-welcome {
+  padding: 24px 20px;
+}
+.ia-welcome svg {
+  margin-bottom: 14px;
+  color: var(--blue);
+}
+.ia-flow strong,
+.ia-settings h3 {
+  font-size: 16px;
+  color: #192d52;
+  display: block;
+  margin-bottom: 5px;
+}
+.ia-flow p {
+  font-size: 14px;
+  color: #54637e;
+  white-space: pre-wrap;
+}
+.ia-file,
+.ia-wait,
+.ia-private,
+.ia-trace a,
+.source-cta,
+.source-entry {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.ia-file {
+  color: #4761a0;
+  font-size: 12px;
+  padding-bottom: 11px;
+}
+.ia-trace {
+  margin-top: 12px;
+  border-top: 1px solid #ecf0f7;
+  padding-top: 11px;
+}
+.ia-trace a,
+.ia-trace b {
+  color: #2f57bf;
+  font-size: 13px;
+}
+.ia-trace a {
+  margin-top: 7px;
+  font-weight: 600;
+}
+.ia-evidence .ia-next {
+  margin-top: 12px;
+  padding: 9px 12px;
+  background: #eef4ff;
+  color: #345690;
+  border-radius: 9px;
+  font-size: 13px;
+}
+.ia-turn {
+  margin: 16px 0 0;
+}
+.ia-turn .ia-user {
+  margin: 0 0 12px auto;
+  width: fit-content;
+  max-width: 90%;
+  background: #3863ee;
+  color: white;
+  border-radius: 14px 14px 2px 14px;
+  padding: 8px 13px;
+}
+.ia-turn small {
+  color: #61739a;
+  font-size: 12px;
+}
+.ia-turn .ia-answer {
+  margin-top: 4px;
+  color: #2b3b55;
+  background: white;
+  padding: 12px 14px;
+  border: 1px solid #e1e8f8;
+  border-radius: 2px 14px 14px 14px;
+}
+.ia-wait {
+  margin-top: 14px;
+}
+.ia-compose {
+  padding: 14px 15px 10px;
+  border-top: 1px solid #e7edf7;
+}
+.ia-prompts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.ia-prompts button {
+  color: #3859aa;
+  padding: 5px 8px;
+  border: 1px solid #dbe5fd;
+  border-radius: 15px;
+  background: #f9fbff;
+  font-size: 12px;
+}
+.ia-prompts button:hover,
+.source-cta:hover {
+  background: #eaf1ff;
+}
+.ia-compose form {
+  display: flex;
+  border: 1px solid #d0dcf4;
+  border-radius: 13px;
+  padding: 5px;
+  gap: 6px;
+  margin: 10px 0 6px;
+}
+.ia-compose form:focus-within {
+  border-color: #5c80eb;
+}
+.ia-compose form input {
+  border: 0;
+  outline: 0;
+  min-width: 0;
+  width: 100%;
+  flex: 1;
+  color: var(--ink);
+  padding: 4px 8px;
+  box-shadow: none;
+  background: transparent;
+  font-size: 14px;
+  font-family: inherit;
+}
+.ia-compose form button {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+}
+.ia-compose form button:disabled {
+  opacity: 0.42;
+}
+.ia-compose small {
+  display: block;
+  color: #687b95;
+  text-align: center;
+  font-size: 11px;
+}
+.ia-settings {
+  padding: 22px;
+}
+.ia-settings p,
+.ia-settings details {
+  font-size: 14px;
+  color: #53657d;
+  margin: 10px 0 15px;
+}
+.ia-settings summary {
+  cursor: pointer;
+  color: var(--blue);
+}
+.trace-field {
+  font-weight: 600;
+  font-size: 14px;
+  display: block;
+  margin: 16px 0 10px;
+}
+.trace-field input {
+  display: block;
+  margin-top: 6px;
+  font: inherit;
+  font-weight: 400;
+  padding: 10px 12px;
+  border: 1px solid #cbd7ed;
+  border-radius: 10px;
+  color: var(--ink);
+  width: 100%;
+}
+.ia-settings .ia-private {
+  align-items: start;
+  font-size: 12px;
+}
+.ia-panel p[role='alert'] {
+  color: #ac4527;
+  font-size: 13px;
+  margin: 0 0 10px;
+}
+.ia-settings button {
+  margin-top: 10px;
+  width: 100%;
+}
+.source-cta {
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #3459c2;
+  justify-content: center;
+  padding: 9px 6px;
+  margin-top: 10px;
+  background: #f3f7ff;
+}
+.source-entry {
+  font-size: 13px;
+  color: var(--blue);
+  padding: 6px 2px;
+  text-align: left;
+}
+@media (max-width: 1380px) {
+  .ia-fab {
+    width: 46px;
+    padding: 0;
+  }
+  .ia-fab span {
+    display: none;
+  }
+}
+@media (max-width: 660px) {
+  .ia-panel {
+    right: 8px;
+    bottom: max(8px, env(safe-area-inset-bottom));
+    width: calc(100vw - 16px);
+    height: min(670px, calc(100dvh - 16px));
+  }
+  .ia-fab {
+    right: 11px;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    width: 43px;
+    height: 43px;
+  }
+  .ia-flow {
+    padding: 12px;
+  }
+  .ia-compose {
+    padding: 11px;
+  }
+  .ia-prompts button {
+    font-size: 12px;
+    padding: 5px 7px;
+  }
+  .ia-compose form input {
+    font-size: 16px;
+  }
+}
+@media (max-height: 470px) {
+  .ia-prompts,
+  .ia-compose small {
+    display: none;
+  }
+  .ia-head,
+  .ia-compose {
+    padding: 6px 12px;
+  }
+  .ia-compose form {
+    margin: 0;
+  }
+}

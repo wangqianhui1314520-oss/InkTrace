@@ -4,6 +4,7 @@ import { scanCorners } from "../corners";
 import type { Worker } from "tesseract.js";
 import type { WatermarkResult } from "./types";
 import { findVisibleAiLabel } from "./visible-label";
+import { accountPlatform, scanPlatforms } from "./platforms";
 
 const SCAN_TIMEOUT = 60000;
 
@@ -39,6 +40,7 @@ async function scanFrame(
   source: CanvasImageSource,
   srcW: number,
   srcH: number,
+  video = false,
 ): Promise<WatermarkResult> {
   if (!srcW || !srcH) throw new Error("empty frame");
   // 小图放大以保留小字，大图限制尺寸以控制手机内存与 OCR 时长。
@@ -53,9 +55,16 @@ async function scanFrame(
   const lines = (data.blocks ?? []).flatMap((block) =>
     block.paragraphs.flatMap((paragraph) => paragraph.lines),
   );
-  const full = findVisibleAiLabel(lines);
-  if (full.found) return full;
-  return (await scanCorners(worker, context)) ?? full;
+  // A handle that looks like a declaration is still an account, not a claim.
+  // Never crop a declaration or drop its surrounding qualifiers.
+  const full = findVisibleAiLabel(video ? lines.filter((l) => !accountPlatform(l.text)) : lines);
+  const result = full.found ? full : (await scanCorners(worker, context)) ?? full;
+  if (video && lines.length) {
+    // Supplemental provenance hints must not change an AI verdict.
+    const platforms = await scanPlatforms(worker, context, lines).catch(() => []);
+    if (platforms.length) return { ...result, platforms };
+  }
+  return result;
 }
 
 export function detectWatermark(file: File): Promise<WatermarkResult> {
@@ -134,7 +143,13 @@ export function videoOcr(signal: AbortSignal) {
           timedOut,
         ]);
       const result = await Promise.race([
-        scanFrame(worker, video, "videoWidth" in video ? video.videoWidth : video.width, "videoHeight" in video ? video.videoHeight : video.height),
+        scanFrame(
+          worker,
+          video,
+          "videoWidth" in video ? video.videoWidth : video.width,
+          "videoHeight" in video ? video.videoHeight : video.height,
+          true,
+        ),
         timedOut,
       ]);
       return { ...result, frameTime: time };
