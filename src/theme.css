@@ -1,0 +1,95 @@
+/* 浅色为默认；深色由 html[data-theme='dark'] 启用（theme-init.js 首屏前写入，页头按钮可切换） */
+html[data-theme='dark'] {
+  color-scheme: dark;
+  --ink: #e4ebf7;
+  --soft: #93a3bb;
+  --line: #263349;
+  --blue: #7c9bff;
+  --bg: #0b1220;
+  color: var(--ink);
+  background: var(--bg);
+}
+html[data-theme='dark'] body {
+  background: var(--bg);
+  color: var(--ink);
+}
+html[data-theme='dark'] header {
+  background: #0e1728;
+  border-bottom-color: #223047;
+}
+html[data-theme='dark'] header .brand,
+html[data-theme='dark'] header nav button {
+  color: #c9d6ec;
+}
+html[data-theme='dark'] header nav button[aria-current='page'] {
+  color: #9db7ff;
+}
+html[data-theme='dark'] .card {
+  background: #111c2f;
+  border-color: #223047;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+}
+html[data-theme='dark'] .secondary,
+html[data-theme='dark'] .dialog-body,
+html[data-theme='dark'] dialog,
+html[data-theme='dark'] .modal {
+  background: #16233a;
+  color: #d7e2f5;
+  border-color: #2c3d59;
+}
+html[data-theme='dark'] .secondary:hover:not(:disabled) {
+  background: #1c2c47;
+  color: #a9c0ff;
+  border-color: #3a5390;
+}
+html[data-theme='dark'] .soft-box,
+html[data-theme='dark'] .removed,
+html[data-theme='dark'] .pill,
+html[data-theme='dark'] .samples button {
+  background: #1a2942;
+  color: #9fb2d0;
+  border-color: #2c3d59;
+}
+html[data-theme='dark'] input:not([type='checkbox']),
+html[data-theme='dark'] select,
+html[data-theme='dark'] textarea {
+  background: #0f1a2c;
+  color: var(--ink);
+  border-color: #2c3d59;
+}
+html[data-theme='dark'] .check-item:not(:disabled):hover {
+  background: #16233a;
+  box-shadow: 10px 0 #16233a, -10px 0 #16233a;
+}
+html[data-theme='dark'] .picture,
+html[data-theme='dark'] .stamp-preview,
+html[data-theme='dark'] .asset-grid img {
+  background-color: #0f1a2c;
+}
+html[data-theme='dark'] .export {
+  background: #16233a;
+  border-color: #2c3d59;
+  color: #a9c0ff;
+}
+html[data-theme='dark'] .secondary:disabled,
+html[data-theme='dark'] .primary:disabled {
+  background: #182539;
+  color: #5d6f8a;
+  border-color: #223047;
+}
+html[data-theme='dark'] .icon-btn:hover {
+  background: #1c2c47;
+}
+html[data-theme='dark'] .i1 { background: #2a2150; }
+html[data-theme='dark'] .i3 { background: #3a2a12; }
+html[data-theme='dark'] .theme-toggle {
+  color: #c9d6ec;
+}
+html[data-theme='dark'] .theme-toggle:hover {
+  background: #1c2c47;
+  color: #fff;
+}
+.theme-toggle {
+  align-items: center;
+  gap: 6px;
+}

@@ -86,6 +86,19 @@ function Wave() {
 }
 
 export function App() {
+  const [theme, setTheme] = useState<'light' | 'dark'>(() =>
+    document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light',
+  )
+  const toggleTheme = () => {
+    const next = theme === 'dark' ? 'light' : 'dark'
+    document.documentElement.dataset.theme = next
+    try {
+      localStorage.setItem('inktrace-theme', next)
+    } catch {
+      /* 本地存储不可用时仅本次会话生效 */
+    }
+    setTheme(next)
+  }
   const [tab, setTab] = useState(0),
     [modal, setModal] = useState<Modal>(null)
   const [library, setLibrary] = useState<Asset[]>([]),
@@ -391,6 +404,14 @@ export function App() {
             <button className="flex" onClick={() => setModal('help')}>
               <CircleHelp size={18} />
               使用指南
+            </button>
+            <button
+              className="flex theme-toggle"
+              onClick={toggleTheme}
+              aria-label="切换浅色/深色主题"
+              title="切换浅色/深色主题"
+            >
+              {theme === 'dark' ? '浅色' : '深色'}
             </button>
           </div>
         </div>
