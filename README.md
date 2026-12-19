@@ -1,3 +1,52 @@
+
+# 印迹 InkTrace · 图片与视频版 1.0.0（SAIG 2026 · #25）
+
+> 面向创作者的图片 / 视频「发布前 AIGC 自查」工具：识别画面 AI 声明、读取文件 AIGC 标识、对照本地素材库提示相似画面，可导出 PDF 报告。
+
+## 一、评委速览
+
+| 检查项 | 状态 | 说明 |
+| --- | --- | --- |
+| 📱 手机适配 | ✅ 达标 | `src/style.css` 响应式，窄屏可用 |
+| 🌗 白色 / 深色双主题 | ✅ 达标 | `src/theme.css`（深色覆盖）+ `public/theme-init.js`（首屏写入）+ 页头按钮，localStorage 记忆，跟随系统（本轮新增） |
+| 🐙 提交到 GitHub | ✅ 达标 | 即本仓库（公开），Apache-2.0 |
+| 🧾 代码管理 | ✅ 达标 | Git 历史完整；`tests/` 10 个 node 测试、`src/lib/*.test.ts` 单测 |
+| 🤖 AI 模型声明 | ✅ 已写明 | 浏览器内 Tesseract OCR 默认；可选本机模型复核：PaddleOCR PP-OCRv5 mobile、GPTTrace v8、AEGIS、UniversalFakeDetect（见 `ml/`），默认不上云 |
+| 🖥️ 前后端分离 | ✅ 达标 | 前端 React+TS+Vite（`src/` → `dist-video/`）；本机后端 `serve.mjs`（`/api/models`、`/api/assistant`），仅 127.0.0.1 |
+| 🗄️ 数据库 | ❌ 未使用 | 无数据库：数据保存在浏览器本地存储与导出文件（本机服务不落库） |
+| 🎬 演示视频 | ⚠️ 无讲解视频 | `public/samples/journey.mp4` 是示例视频素材；`docs/screenshots/` 有 7 张截图 |
+
+## 二、项目亮点
+
+- **图片 + 视频都能查**：识别画面中的 AI 声明、读取文件里的 AIGC 标识、本地素材库相似比对、配乐/字体授权核对、补充标识并导出 PDF 报告。
+- **帧级定位**：点选绿色标记的帧可定位到视频中的声明；「这个视频从哪来？」给出生成方与传播线索。
+- **可选本机模型复核**：Tesseract 首读 + PaddleOCR 复读；视频选 GPTTrace v8 / AEGIS，图片选 UniversalFakeDetect，GPU 非必需。
+- **公开对照实验**：CivicBench 3 段 AI 生成 + 3 段真实发布会，诚实披露结果。
+- 默认在浏览器内完成检查，不向云端发送原片。
+
+## 三、文件清单与说明
+
+| 文件 / 目录 | 说明 |
+| --- | --- |
+| `README.md` | 本文件 + 原说明 |
+| `index.html` | Vite 入口（引入 `/theme-init.js`） |
+| `package.json` / `tsconfig.json` / `.prettierrc` | 前端依赖、TS 配置、格式化配置 |
+| `serve.mjs` | 本机服务（127.0.0.1:4177）：静态页 + `/api/models` + `/api/assistant`，服务 `dist-video/` |
+| `models.mjs` | 本机模型服务（PaddleOCR 复读、GPTTrace v8 / AEGIS / UniversalFakeDetect 复核） |
+| `assistant.mjs` | 本机「这个视频从哪来」助手问答 |
+| `启动印迹.cmd` | Windows 一键启动 |
+| `LICENSE` / `NOTICE` / `THIRD_PARTY.txt` | 许可与第三方声明 |
+| `src/` | 前端源码：`App.tsx`、`Workbench.tsx`、`Review.tsx`、`Assistant.tsx`、`Dialogs.tsx`、`Knowledge.tsx`、`main.tsx`、`style.css`、`theme.css`、`assistant.css`、`review.css`、`knowledge.css`；`src/lib/` 42 个模块（`audit.ts` 审计、`formats.ts` 格式、`signatures.ts` 标识解析、`verdict.ts` 判定、`platforms.ts`、`paddle.ts`/`paddle.worker.ts` OCR、`corners.ts` 角标检测与单测） |
+| `public/` | `mark.svg`、`upload.svg`、`theme-init.js`、`samples/`（arch.png、buddy.png、meadow.png、journey.mp4） |
+| `ml/` | 可选本机模型说明与安装：`trace.md`/`trace_local.py`（GPTTrace v8）、`aegis.md`/`aegis_local.py`、`mars.md`/`mars_local.py`（UniversalFakeDetect）、`vision_local.py`、`setup_*.py`、`aegis/` 模型定义 |
+| `docs/screenshots/` | 7 张实拍截图 `01-home.png`–`07-registry.png` |
+| `tests/` | `browser.mjs`、`formats.mjs`、`video.mjs`、`models-api.mjs`、`assistant-api.mjs` 等 10 个测试 |
+| `tools/` | `benchmark-video.mjs`、`check-service.mjs`、`notices.mjs`、`prepare-ocr.mjs`、`prepare-paddle.mjs` |
+
+---
+
+<!-- ===== 以下为原 README 正文 ===== -->
+
 # 印迹 InkTrace · 图片与视频版 1.0.0
 
 印迹 InkTrace 是一款面向创作者的图片与视频发布前自查工具。它能识别画面中的 AI 声明、读取文件里的 AIGC 标识，并对照本地素材库提示相似画面。创作者可以核对配乐、字体等授权，补充标识并导出 PDF 报告。默认在浏览器内检查；可选的模型复核交给本机进程，不向云端发送原片。
