@@ -3,7 +3,7 @@
 
 > 面向创作者的图片 / 视频「发布前 AIGC 自查」工具：识别画面 AI 声明、读取文件 AIGC 标识、对照本地素材库提示相似画面，可导出 PDF 报告。
 
-**配套材料：** [一页说明](一页说明.md) ｜ [20 张图片实测集](实测20张/实测记录.md)（20/20）｜ [7 张界面截图](docs/screenshots/) ｜ [示例素材](public/samples/)
+**配套材料：** [一页说明](一页说明.md) ｜ [20 张图片实测集](实测20张/实测记录.md)（20/20）｜ [演示视频](docs/demo.mp4) ｜ [7 张界面截图](docs/screenshots/) ｜ [示例素材](public/samples/)
 
 ## 一、评委速览
 
@@ -16,7 +16,7 @@
 | 🤖 AI 模型声明 | ✅ 已写明 | 浏览器内 Tesseract OCR 默认；可选本机模型复核：PaddleOCR PP-OCRv5 mobile、GPTTrace v8、AEGIS、UniversalFakeDetect（见 `ml/`），默认不上云 |
 | 🖥️ 前后端分离 | ✅ 达标 | 前端 React+TS+Vite（`src/` → `dist-video/`）；本机后端 `serve.mjs`（`/api/models`、`/api/assistant`），仅 127.0.0.1 |
 | 🗄️ 数据库 | ❌ 未使用 | 无数据库：数据保存在浏览器本地存储与导出文件（本机服务不落库） |
-| 🎬 演示视频 | ⚠️ 无讲解视频 | `public/samples/journey.mp4` 是示例视频素材；`docs/screenshots/` 有 7 张截图 |
+| 🎬 演示视频 | ✅ 在库 | [docs/demo.mp4](docs/demo.mp4)（74 秒 · 1280×720）；`public/samples/journey.mp4` 是示例视频素材；`docs/screenshots/` 有 7 张截图 |
 
 ## 二、项目亮点
 
