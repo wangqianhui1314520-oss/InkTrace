@@ -8,6 +8,7 @@ import {
   BookOpen,
   Link2,
   Clock3,
+  Download,
   FolderOpen,
   History,
   ImagePlus,
@@ -42,6 +43,7 @@ import {
   rightsLines,
 } from './lib/audit'
 import { videoLimit, clock, isVideo } from './lib/video'
+import { assetRegistry, auditRegistry, stamp } from './lib/registry'
 import { list, update } from './lib/storage'
 
 const tabs = [
@@ -94,11 +96,17 @@ export function App() {
   const [busy, setBusy] = useState(false),
     [exporting, setExporting] = useState(false),
     [importing, setImporting] = useState('')
-  const [message, notify] = useState(''),
+  const [message, setMessage] = useState(''),
+    [messageSeq, bumpMessage] = useState(0),
     [remove, confirm] = useState<Asset[] | null>(null)
   const [reference, editReference] = useState<Asset | null>(null)
   const [assistantOpen, setAssistantOpen] = useState(false)
   const request = useRef(0)
+  // 连续两次相同文案也要重新计时，否则第二条提示会沿用上一条的剩余时间。
+  const notify = useCallback((text: string) => {
+    setMessage(text)
+    bumpMessage((n) => n + 1)
+  }, [])
   const [topic, setTopic] = useState<number>()
   const [deep, setDeep] = useState(false)
   const openKnowledge = (i?: number) => {
@@ -125,9 +133,9 @@ export function App() {
   }, [])
   useEffect(() => {
     if (!message) return
-    const id = setTimeout(() => notify(''), 4800)
+    const id = setTimeout(() => setMessage(''), 4800)
     return () => clearTimeout(id)
-  }, [message])
+  }, [message, messageSeq])
   useEffect(() => {
     if (!file) {
       setUrl('')
@@ -326,6 +334,19 @@ export function App() {
       setExporting(false)
     }
   }
+  function exportRegistry() {
+    const items = tab === 1 ? library : reports
+    if (!items.length) {
+      notify('暂无可导出的登记内容')
+      return
+    }
+    const text = tab === 1 ? assetRegistry(library) : auditRegistry(reports, library)
+    download(
+      new Blob([text], { type: 'text/csv;charset=utf-8' }),
+      (tab === 1 ? '素材来源登记表-' : '作品自查登记表-') + stamp() + '.csv',
+    )
+    notify('已导出登记表 ' + items.length + ' 条')
+  }
   const openRecord = (r: Audit) => {
     clear()
     setReport(r)
@@ -394,6 +415,12 @@ export function App() {
             </span>
           ) : (
             <div className="flex manage">
+              {data.length > 0 && (
+                <button className="secondary" disabled={lock} onClick={exportRegistry}>
+                  <Download />
+                  导出登记表
+                </button>
+              )}
               {data.length > 0 && (
                 <button className="secondary" disabled={lock} onClick={() => confirm(data)}>
                   <Trash2 />
