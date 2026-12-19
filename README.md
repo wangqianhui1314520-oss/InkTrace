@@ -67,11 +67,11 @@ npm run build
 npm start
 ```
 
-打开 <http://127.0.0.1:4177/>。首次安装需联网；构建后即可在本机离线自查。若下载的是 GitHub 自动生成的源码压缩包，也先执行上述构建步骤。
+打开 <http://127.0.0.1:4177/>。仓库已随附 OCR 权重：`public/ocr/`（Tesseract 核心 + 中英语言包 + HEVC 解码，29.5 MB）与 `public/paddle/`（PaddleOCR PP-OCRv5 mobile det/rec ONNX + ONNX Runtime WASM，32.3 MB），`npm run build` 直接复用本地文件、不再联网下载；只有 `npm ci` 安装 npm 依赖时需要联网。构建后即可在本机离线自查。若下载的是 GitHub 自动生成的源码压缩包，也先执行上述构建步骤。
 
 ## 1.0 新增：本机模型复核
 
-普通检查仍可离线使用。Tesseract 首读后，对未检出或文字分数不足 85 的画面按需用 [PaddleOCR PP-OCRv5 mobile](https://github.com/PaddlePaddle/PaddleOCR) 复读，视频最多复读 3 帧。采用本地 ONNX Runtime Web，不需要把帧传给外部 OCR。首次构建需可用的 tar 工具并联网取权重；也可用 `npm run prepare:paddle -- 模型包目录` 读取两个已下载的官方 tar。权重和字典均校验 SHA-256。12 张固定文字测试（6 个肯定声明、6 个反例）在同机 Chromium 上旧版 9/12、新版 12/12。这是小规模文字回归，不是视频真伪准确率。
+普通检查仍可离线使用。Tesseract 首读后，对未检出或文字分数不足 85 的画面按需用 [PaddleOCR PP-OCRv5 mobile](https://github.com/PaddlePaddle/PaddleOCR) 复读，视频最多复读 3 帧。采用本地 ONNX Runtime Web，不需要把帧传给外部 OCR。仓库已随附 `public/paddle/` 的 PP-OCRv5 mobile 权重与字典（`prepare-paddle.mjs` 按 SHA-256 校验后直接复用，不再联网下载）；如需重新获取，可用 `npm run prepare:paddle -- 模型包目录` 读取两个官方 tar（需 tar 工具）。12 张固定文字测试（6 个肯定声明、6 个反例）在同机 Chromium 上旧版 9/12、新版 12/12。这是小规模文字回归，不是视频真伪准确率。
 
 识别完成后，点击「本机模型复核」勾选项目。视频优先选择 GPTTrace v8，未安装时选择 AEGIS；图片选择 UniversalFakeDetect。GPU 并非必需。点击开始才将文件或缩略图传给本机 127.0.0.1 服务，任务串行运行，可以停止。结果写入本机历史，另附在 PDF 复核页。临时副本在任务结束时删除；强制终止服务可能在系统临时目录残留 inktrace-job-*。不自动向 DeepSeek 发送模型结果。
 

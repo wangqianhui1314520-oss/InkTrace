@@ -1,6 +1,5 @@
 node_modules/
 dist/
-public/ocr/
 *.log
 *.local
 .evidence/
@@ -12,11 +11,9 @@ dist-video/
 *.pem
 *.key
 
-public/paddle/
 __pycache__/
 *.pyc
 *.pt
 *.pth
-*.onnx
 *.safetensors
 *.venv/
