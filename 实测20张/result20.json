@@ -1,0 +1,487 @@
+{
+  "total": 20,
+  "correct": 20,
+  "rows": [
+    {
+      "file": "N01-meadow.png",
+      "truth_explicit": false,
+      "truth_implicit": false,
+      "states": [
+        "未检出",
+        "未检出",
+        "未检出",
+        "未比对",
+        "待核对"
+      ],
+      "summaries": [
+        "未识别到明确的 AI 声明",
+        "未读取到 AIGC 标识字段",
+        "未发现 C2PA 凭证特征",
+        "添加本地素材后可比对",
+        "4 项使用授权需手动核对"
+      ],
+      "got_explicit": false,
+      "got_implicit": false,
+      "correct": true,
+      "seconds": 4.4,
+      "note": "中心裁切0.7 重编码 PNG"
+    },
+    {
+      "file": "N02-meadow.jpg",
+      "truth_explicit": false,
+      "truth_implicit": false,
+      "states": [
+        "未检出",
+        "未检出",
+        "未检出",
+        "未比对",
+        "待核对"
+      ],
+      "summaries": [
+        "未识别到明确的 AI 声明",
+        "未读取到 AIGC 标识字段",
+        "未发现 C2PA 凭证特征",
+        "添加本地素材后可比对",
+        "4 项使用授权需手动核对"
+      ],
+      "got_explicit": false,
+      "got_implicit": false,
+      "correct": true,
+      "seconds": 1.7,
+      "note": "中心裁切0.55 重编码 JPEG"
+    },
+    {
+      "file": "N03-buddy.png",
+      "truth_explicit": false,
+      "truth_implicit": false,
+      "states": [
+        "未检出",
+        "未检出",
+        "未检出",
+        "未比对",
+        "待核对"
+      ],
+      "summaries": [
+        "未识别到明确的 AI 声明",
+        "未读取到 AIGC 标识字段",
+        "未发现 C2PA 凭证特征",
+        "添加本地素材后可比对",
+        "4 项使用授权需手动核对"
+      ],
+      "got_explicit": false,
+      "got_implicit": false,
+      "correct": true,
+      "seconds": 2.2,
+      "note": "中心裁切0.7 重编码 PNG"
+    },
+    {
+      "file": "N04-buddy.png",
+      "truth_explicit": false,
+      "truth_implicit": false,
+      "states": [
+        "未检出",
+        "未检出",
+        "未检出",
+        "未比对",
+        "待核对"
+      ],
+      "summaries": [
+        "未识别到明确的 AI 声明",
+        "未读取到 AIGC 标识字段",
+        "未发现 C2PA 凭证特征",
+        "添加本地素材后可比对",
+        "4 项使用授权需手动核对"
+      ],
+      "got_explicit": false,
+      "got_implicit": false,
+      "correct": true,
+      "seconds": 1.7,
+      "note": "中心裁切0.58 重编码 PNG"
+    },
+    {
+      "file": "N05-arch.png",
+      "truth_explicit": false,
+      "truth_implicit": false,
+      "states": [
+        "未检出",
+        "未检出",
+        "未检出",
+        "未比对",
+        "待核对"
+      ],
+      "summaries": [
+        "未识别到明确的 AI 声明",
+        "未读取到 AIGC 标识字段",
+        "未发现 C2PA 凭证特征",
+        "添加本地素材后可比对",
+        "4 项使用授权需手动核对"
+      ],
+      "got_explicit": false,
+      "got_implicit": false,
+      "correct": true,
+      "seconds": 3.8,
+      "note": "中心裁切0.72 重编码 PNG"
+    },
+    {
+      "file": "N06-arch.jpg",
+      "truth_explicit": false,
+      "truth_implicit": false,
+      "states": [
+        "未检出",
+        "未检出",
+        "未检出",
+        "未比对",
+        "待核对"
+      ],
+      "summaries": [
+        "未识别到明确的 AI 声明",
+        "未读取到 AIGC 标识字段",
+        "未发现 C2PA 凭证特征",
+        "添加本地素材后可比对",
+        "4 项使用授权需手动核对"
+      ],
+      "got_explicit": false,
+      "got_implicit": false,
+      "correct": true,
+      "seconds": 3.3,
+      "note": "中心裁切0.6 重编码 JPEG"
+    },
+    {
+      "file": "N07-orig1.png",
+      "truth_explicit": false,
+      "truth_implicit": false,
+      "states": [
+        "未检出",
+        "未检出",
+        "未检出",
+        "未比对",
+        "待核对"
+      ],
+      "summaries": [
+        "未识别到明确的 AI 声明",
+        "未读取到 AIGC 标识字段",
+        "未发现 C2PA 凭证特征",
+        "添加本地素材后可比对",
+        "4 项使用授权需手动核对"
+      ],
+      "got_explicit": false,
+      "got_implicit": false,
+      "correct": true,
+      "seconds": 4.3,
+      "note": "中心裁切0.75 重编码 PNG"
+    },
+    {
+      "file": "N08-orig1.png",
+      "truth_explicit": false,
+      "truth_implicit": false,
+      "states": [
+        "未检出",
+        "未检出",
+        "未检出",
+        "未比对",
+        "待核对"
+      ],
+      "summaries": [
+        "未识别到明确的 AI 声明",
+        "未读取到 AIGC 标识字段",
+        "未发现 C2PA 凭证特征",
+        "添加本地素材后可比对",
+        "4 项使用授权需手动核对"
+      ],
+      "got_explicit": false,
+      "got_implicit": false,
+      "correct": true,
+      "seconds": 3.8,
+      "note": "中心裁切0.6 重编码 PNG"
+    },
+    {
+      "file": "N09-orig2.png",
+      "truth_explicit": false,
+      "truth_implicit": false,
+      "states": [
+        "未检出",
+        "未检出",
+        "未检出",
+        "未比对",
+        "待核对"
+      ],
+      "summaries": [
+        "未识别到明确的 AI 声明",
+        "未读取到 AIGC 标识字段",
+        "未发现 C2PA 凭证特征",
+        "添加本地素材后可比对",
+        "4 项使用授权需手动核对"
+      ],
+      "got_explicit": false,
+      "got_implicit": false,
+      "correct": true,
+      "seconds": 3.3,
+      "note": "中心裁切0.75 重编码 PNG"
+    },
+    {
+      "file": "N10-orig2.png",
+      "truth_explicit": false,
+      "truth_implicit": false,
+      "states": [
+        "未检出",
+        "未检出",
+        "未检出",
+        "未比对",
+        "待核对"
+      ],
+      "summaries": [
+        "未识别到明确的 AI 声明",
+        "未读取到 AIGC 标识字段",
+        "未发现 C2PA 凭证特征",
+        "添加本地素材后可比对",
+        "4 项使用授权需手动核对"
+      ],
+      "got_explicit": false,
+      "got_implicit": false,
+      "correct": true,
+      "seconds": 3.8,
+      "note": "中心裁切0.62 重编码 PNG"
+    },
+    {
+      "file": "E01-meadow.png",
+      "truth_explicit": true,
+      "truth_implicit": false,
+      "states": [
+        "已检出",
+        "未检出",
+        "未检出",
+        "未比对",
+        "待核对"
+      ],
+      "summaries": [
+        "识别到「AI生成」",
+        "未读取到 AIGC 标识字段",
+        "未发现 C2PA 凭证特征",
+        "添加本地素材后可比对",
+        "4 项使用授权需手动核对"
+      ],
+      "got_explicit": true,
+      "got_implicit": false,
+      "correct": true,
+      "seconds": 4.8,
+      "note": "显式「AI 生成」bottom-right 44px"
+    },
+    {
+      "file": "E02-buddy.png",
+      "truth_explicit": true,
+      "truth_implicit": false,
+      "states": [
+        "已检出",
+        "未检出",
+        "未检出",
+        "未比对",
+        "待核对"
+      ],
+      "summaries": [
+        "识别到「Al-generated」",
+        "未读取到 AIGC 标识字段",
+        "未发现 C2PA 凭证特征",
+        "添加本地素材后可比对",
+        "4 项使用授权需手动核对"
+      ],
+      "got_explicit": true,
+      "got_implicit": false,
+      "correct": true,
+      "seconds": 3.3,
+      "note": "显式「AI-generated」bottom-left 38px"
+    },
+    {
+      "file": "E03-arch.png",
+      "truth_explicit": true,
+      "truth_implicit": false,
+      "states": [
+        "已检出",
+        "未检出",
+        "未检出",
+        "未比对",
+        "待核对"
+      ],
+      "summaries": [
+        "识别到「本图由AI生成」",
+        "未读取到 AIGC 标识字段",
+        "未发现 C2PA 凭证特征",
+        "添加本地素材后可比对",
+        "4 项使用授权需手动核对"
+      ],
+      "got_explicit": true,
+      "got_implicit": false,
+      "correct": true,
+      "seconds": 4.3,
+      "note": "显式「本图由 AI 生成」top-left 34px"
+    },
+    {
+      "file": "E04-orig1.png",
+      "truth_explicit": true,
+      "truth_implicit": false,
+      "states": [
+        "已检出",
+        "未检出",
+        "未检出",
+        "未比对",
+        "待核对"
+      ],
+      "summaries": [
+        "识别到「AI生成」",
+        "未读取到 AIGC 标识字段",
+        "未发现 C2PA 凭证特征",
+        "添加本地素材后可比对",
+        "4 项使用授权需手动核对"
+      ],
+      "got_explicit": true,
+      "got_implicit": false,
+      "correct": true,
+      "seconds": 4.8,
+      "note": "显式「AI 生成」bottom-right 28px"
+    },
+    {
+      "file": "M01-meadow.png",
+      "truth_explicit": false,
+      "truth_implicit": true,
+      "states": [
+        "未检出",
+        "已检出",
+        "未检出",
+        "未比对",
+        "待核对"
+      ],
+      "summaries": [
+        "未识别到明确的 AI 声明",
+        "声明为 AI 生成合成 · 示例生成服务",
+        "未发现 C2PA 凭证特征",
+        "添加本地素材后可比对",
+        "4 项使用授权需手动核对"
+      ],
+      "got_explicit": false,
+      "got_implicit": true,
+      "correct": true,
+      "seconds": 4.8,
+      "note": "隐式 tEXt AIGC Label=1 示例生成服务/SELFTEST-2026-001"
+    },
+    {
+      "file": "M02-buddy.png",
+      "truth_explicit": false,
+      "truth_implicit": true,
+      "states": [
+        "未检出",
+        "已检出",
+        "未检出",
+        "未比对",
+        "待核对"
+      ],
+      "summaries": [
+        "未识别到明确的 AI 声明",
+        "声明为 AI 生成合成 · Example AI Studio",
+        "未发现 C2PA 凭证特征",
+        "添加本地素材后可比对",
+        "4 项使用授权需手动核对"
+      ],
+      "got_explicit": false,
+      "got_implicit": true,
+      "correct": true,
+      "seconds": 2.2,
+      "note": "隐式 tEXt AIGC Label=1 Example AI Studio/SELFTEST-2026-002"
+    },
+    {
+      "file": "M03-orig2.png",
+      "truth_explicit": false,
+      "truth_implicit": true,
+      "states": [
+        "未检出",
+        "已检出",
+        "未检出",
+        "未比对",
+        "待核对"
+      ],
+      "summaries": [
+        "未识别到明确的 AI 声明",
+        "声明为 AI 生成合成 · 武汉示例科技有限公司",
+        "未发现 C2PA 凭证特征",
+        "添加本地素材后可比对",
+        "4 项使用授权需手动核对"
+      ],
+      "got_explicit": false,
+      "got_implicit": true,
+      "correct": true,
+      "seconds": 3.3,
+      "note": "隐式 tEXt AIGC Label=1 武汉示例科技有限公司/SELFTEST-2026-003"
+    },
+    {
+      "file": "B01-arch.png",
+      "truth_explicit": true,
+      "truth_implicit": true,
+      "states": [
+        "已检出",
+        "已检出",
+        "未检出",
+        "未比对",
+        "待核对"
+      ],
+      "summaries": [
+        "识别到「AI生成」",
+        "声明为 AI 生成合成 · 示例生成服务",
+        "未发现 C2PA 凭证特征",
+        "添加本地素材后可比对",
+        "4 项使用授权需手动核对"
+      ],
+      "got_explicit": true,
+      "got_implicit": true,
+      "correct": true,
+      "seconds": 4.3,
+      "note": "显式「AI 生成」+ 隐式 示例生成服务/SELFTEST-2026-004"
+    },
+    {
+      "file": "B02-orig1.png",
+      "truth_explicit": true,
+      "truth_implicit": true,
+      "states": [
+        "已检出",
+        "已检出",
+        "未检出",
+        "未比对",
+        "待核对"
+      ],
+      "summaries": [
+        "识别到「Al-generated」",
+        "声明为 AI 生成合成 · Example AI Studio",
+        "未发现 C2PA 凭证特征",
+        "添加本地素材后可比对",
+        "4 项使用授权需手动核对"
+      ],
+      "got_explicit": true,
+      "got_implicit": true,
+      "correct": true,
+      "seconds": 4.3,
+      "note": "显式「AI-generated」+ 隐式 Example AI Studio/SELFTEST-2026-005"
+    },
+    {
+      "file": "B03-buddy.png",
+      "truth_explicit": true,
+      "truth_implicit": true,
+      "states": [
+        "已检出",
+        "已检出",
+        "未检出",
+        "未比对",
+        "待核对"
+      ],
+      "summaries": [
+        "识别到「本图由AI生成」",
+        "声明为 AI 生成合成 · 武汉示例科技有限公司",
+        "未发现 C2PA 凭证特征",
+        "添加本地素材后可比对",
+        "4 项使用授权需手动核对"
+      ],
+      "got_explicit": true,
+      "got_implicit": true,
+      "correct": true,
+      "seconds": 2.2,
+      "note": "显式「本图由 AI 生成」+ 隐式 武汉示例科技有限公司/SELFTEST-2026-006"
+    }
+  ],
+  "pageerrors": []
+}

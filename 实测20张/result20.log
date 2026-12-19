@@ -1,0 +1,24 @@
+﻿01 N01-meadow.png         OK  exp=False(truth False) imp=False(truth False) 4.4s ['未检出', '未检出', '未检出', '未比对', '待核对']
+02 N02-meadow.jpg         OK  exp=False(truth False) imp=False(truth False) 1.7s ['未检出', '未检出', '未检出', '未比对', '待核对']
+03 N03-buddy.png          OK  exp=False(truth False) imp=False(truth False) 2.2s ['未检出', '未检出', '未检出', '未比对', '待核对']
+04 N04-buddy.png          OK  exp=False(truth False) imp=False(truth False) 1.7s ['未检出', '未检出', '未检出', '未比对', '待核对']
+05 N05-arch.png           OK  exp=False(truth False) imp=False(truth False) 3.8s ['未检出', '未检出', '未检出', '未比对', '待核对']
+06 N06-arch.jpg           OK  exp=False(truth False) imp=False(truth False) 3.3s ['未检出', '未检出', '未检出', '未比对', '待核对']
+07 N07-orig1.png          OK  exp=False(truth False) imp=False(truth False) 4.3s ['未检出', '未检出', '未检出', '未比对', '待核对']
+08 N08-orig1.png          OK  exp=False(truth False) imp=False(truth False) 3.8s ['未检出', '未检出', '未检出', '未比对', '待核对']
+09 N09-orig2.png          OK  exp=False(truth False) imp=False(truth False) 3.3s ['未检出', '未检出', '未检出', '未比对', '待核对']
+10 N10-orig2.png          OK  exp=False(truth False) imp=False(truth False) 3.8s ['未检出', '未检出', '未检出', '未比对', '待核对']
+11 E01-meadow.png         OK  exp=True (truth True ) imp=False(truth False) 4.8s ['已检出', '未检出', '未检出', '未比对', '待核对']
+12 E02-buddy.png          OK  exp=True (truth True ) imp=False(truth False) 3.3s ['已检出', '未检出', '未检出', '未比对', '待核对']
+13 E03-arch.png           OK  exp=True (truth True ) imp=False(truth False) 4.3s ['已检出', '未检出', '未检出', '未比对', '待核对']
+14 E04-orig1.png          OK  exp=True (truth True ) imp=False(truth False) 4.8s ['已检出', '未检出', '未检出', '未比对', '待核对']
+15 M01-meadow.png         OK  exp=False(truth False) imp=True (truth True ) 4.8s ['未检出', '已检出', '未检出', '未比对', '待核对']
+16 M02-buddy.png          OK  exp=False(truth False) imp=True (truth True ) 2.2s ['未检出', '已检出', '未检出', '未比对', '待核对']
+17 M03-orig2.png          OK  exp=False(truth False) imp=True (truth True ) 3.3s ['未检出', '已检出', '未检出', '未比对', '待核对']
+18 B01-arch.png           OK  exp=True (truth True ) imp=True (truth True ) 4.3s ['已检出', '已检出', '未检出', '未比对', '待核对']
+19 B02-orig1.png          OK  exp=True (truth True ) imp=True (truth True ) 4.3s ['已检出', '已检出', '未检出', '未比对', '待核对']
+20 B03-buddy.png          OK  exp=True (truth True ) imp=True (truth True ) 2.2s ['已检出', '已检出', '未检出', '未比对', '待核对']
+registry: 作品自查登记表-202612190151.csv 7345
+toast: 已导出登记表 20 条
+
+SUMMARY 20/20 correct; pageerrors=0

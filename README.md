@@ -3,6 +3,8 @@
 
 > 面向创作者的图片 / 视频「发布前 AIGC 自查」工具：识别画面 AI 声明、读取文件 AIGC 标识、对照本地素材库提示相似画面，可导出 PDF 报告。
 
+**配套材料：** [一页说明](一页说明.md) ｜ [20 张图片实测集](实测20张/实测记录.md)（20/20）｜ [7 张界面截图](docs/screenshots/) ｜ [示例素材](public/samples/)
+
 ## 一、评委速览
 
 | 检查项 | 状态 | 说明 |
@@ -40,6 +42,8 @@
 | `public/` | `mark.svg`、`upload.svg`、`theme-init.js`、`samples/`（arch.png、buddy.png、meadow.png、journey.mp4） |
 | `ml/` | 可选本机模型说明与安装：`trace.md`/`trace_local.py`（GPTTrace v8）、`aegis.md`/`aegis_local.py`、`mars.md`/`mars_local.py`（UniversalFakeDetect）、`vision_local.py`、`setup_*.py`、`aegis/` 模型定义 |
 | `docs/screenshots/` | 7 张实拍截图 `01-home.png`–`07-registry.png` |
+| `一页说明.md` | 一页速览：验收对应、准确率自测、5 分钟演示与已知限制 |
+| `实测20张/` | 20 张图片实测集与全部证据：`images/` 20 张图、`truth.json` 真值、`result20.json` / `result20.log` 结果、`实测记录.md`、导出登记表 CSV、`screenshots/` 5 张、`t25_corpus.py` / `t25_run20.py` 脚本（20/20 判断正确） |
 | `tests/` | `browser.mjs`、`formats.mjs`、`video.mjs`、`models-api.mjs`、`assistant-api.mjs` 等 10 个测试 |
 | `tools/` | `benchmark-video.mjs`、`check-service.mjs`、`notices.mjs`、`prepare-ocr.mjs`、`prepare-paddle.mjs` |
 
